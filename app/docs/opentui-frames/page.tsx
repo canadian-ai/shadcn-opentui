@@ -69,6 +69,19 @@ const benchmarks = [
   ["Server render, every cell styled (12,000 spans)", "14 ms"],
 ] as const
 
+// Measured 2026-12-06 in headless Chromium, median of 5 runs, a fresh page per run.
+const comparisons = [
+  ["Mount 1,000 output lines", "1,061 ms", "41 ms", "TerminalWindow + SessionContent vs Terminal, both without Tailwind CSS"],
+  ["Mount 1,000 lines, CPU 4× slower", "4,179 ms", "178 ms", ""],
+  ["Stream 300 lines, one per frame, CPU 4× slower", "15,869 ms", "5,020 ms", "5,000 ms is the 60 fps floor: ours keeps up"],
+] as const
+
+const pageLoads = [
+  ["termcn (OpenTUI preview, canvas)", "1,283 ms", "4,545 ms", "815 KB"],
+  ["terminal-kit (terminal window)", "319 ms", "709 ms", "1,237 KB"],
+  ["shadcn-opentui (Terminal docs page)", "357 ms", "667 ms", "284 KB"],
+] as const
+
 export default function OpenTUIFramesPage() {
   const frame = fixture.frame as SerializedFrame
   return (
@@ -135,6 +148,60 @@ export default function OpenTUIFramesPage() {
               <tr key={name} className="border-b border-border">
                 <td className="py-2 pr-4">{name}</td>
                 <td className="py-2 text-right font-mono">{time}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">Compared with terminal-kit and termcn</h2>
+        <p className="text-muted-foreground">
+          Component against component: terminal-kit&apos;s components installed from its registry next to ours, rendering
+          the same output in Chromium.
+        </p>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-muted-foreground">
+              <th className="py-2 pr-4 font-medium">Task</th>
+              <th className="py-2 pr-4 text-right font-medium">terminal-kit</th>
+              <th className="py-2 text-right font-medium">Shadcn OpenTUI</th>
+            </tr>
+          </thead>
+          <tbody>
+            {comparisons.map(([task, kit, ours, note]) => (
+              <tr key={task} className="border-b border-border align-top">
+                <td className="py-2 pr-4">
+                  {task}
+                  {note && <div className="text-xs text-muted-foreground">{note}</div>}
+                </td>
+                <td className="py-2 pr-4 text-right font-mono">{kit}</td>
+                <td className="py-2 text-right font-mono text-emerald-400">{ours}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="text-muted-foreground">
+          Whole docs pages, until the first terminal preview shows content (normal CPU / CPU 4× slower), and the
+          JavaScript each loads. termcn draws OpenTUI previews into a canvas through a browser port, so its text
+          can&apos;t be selected or read by screen readers.
+        </p>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border text-left text-muted-foreground">
+              <th className="py-2 pr-4 font-medium">Page</th>
+              <th className="py-2 pr-4 text-right font-medium">Preview ready</th>
+              <th className="py-2 pr-4 text-right font-medium">CPU 4×</th>
+              <th className="py-2 text-right font-medium">JS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pageLoads.map(([page, ready, slow, js]) => (
+              <tr key={page} className="border-b border-border">
+                <td className="py-2 pr-4">{page}</td>
+                <td className="py-2 pr-4 text-right font-mono">{ready}</td>
+                <td className="py-2 pr-4 text-right font-mono">{slow}</td>
+                <td className="py-2 text-right font-mono">{js}</td>
               </tr>
             ))}
           </tbody>
