@@ -223,7 +223,8 @@ export default function DocsLayout({
               <SearchButton />
             </div>
           </header>
-          <main className="flex-1 overflow-auto">
+          {/* SidebarInset is already the page's <main>; this is just its scroll area. */}
+          <div className="flex-1 overflow-auto" data-docs-scroll="">
             <div className="docs-content container max-w-4xl mx-auto px-6 py-8">
               <BreadcrumbNav />
               {pathname === "/docs/components/terminal" && (
@@ -234,7 +235,7 @@ export default function DocsLayout({
               {children}
               <PageNav />
             </div>
-          </main>
+          </div>
         </SidebarInset>
       </>
     </SidebarProvider>
