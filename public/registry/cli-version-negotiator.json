@@ -1,11 +1,12 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-version-negotiator",
   "type": "registry:lib",
   "title": "CLI Version Negotiator",
   "description": "Semver-based version compatibility and feature negotiation for CLI plugins.",
   "dependencies": [],
   "registryDependencies": [
-    "cli-plugin-types"
+    "https://opentui.vercel.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

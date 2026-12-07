@@ -1,4 +1,5 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "thinking-indicator",
   "type": "registry:ui",
   "title": "Thinking Indicator",
@@ -9,7 +10,7 @@
     "clsx"
   ],
   "registryDependencies": [
-    "terminal"
+    "https://opentui.vercel.app/r/terminal.json"
   ],
   "tailwind": {
     "config": {

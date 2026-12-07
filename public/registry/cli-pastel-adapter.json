@@ -1,13 +1,14 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-pastel-adapter",
   "type": "registry:lib",
   "title": "Pastel v4 Adapter",
   "description": "Adapter for Pastel v4.0.0+ CLI components (future implementation).",
   "dependencies": [],
   "registryDependencies": [
-    "cli-plugin-types",
-    "cli-base-adapter",
-    "cli-version-negotiator"
+    "https://opentui.vercel.app/r/cli-plugin-types.json",
+    "https://opentui.vercel.app/r/cli-base-adapter.json",
+    "https://opentui.vercel.app/r/cli-version-negotiator.json"
   ],
   "files": [
     {

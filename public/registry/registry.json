@@ -1,0 +1,370 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "shadcn-opentui",
+  "description": "Terminal components for shadcn/ui powered by OpenTUI",
+  "homepage": "https://opentui.vercel.app",
+  "repository": "https://github.com/canadian-ai/shadcn-opentui",
+  "items": [
+    {
+      "name": "terminal",
+      "type": "registry:ui",
+      "title": "Terminal",
+      "description": "A fully featured terminal emulator component with command history, autocomplete, and theming.",
+      "dependencies": [
+        "lucide-react",
+        "tailwind-merge",
+        "clsx",
+        "tailwindcss-animate",
+        "tailwindcss"
+      ],
+      "registryDependencies": [],
+      "tailwind": {
+        "config": {
+          "theme": {
+            "extend": {
+              "keyframes": {
+                "terminal-blink": {
+                  "0%, 50%": {
+                    "opacity": "1"
+                  },
+                  "51%, 100%": {
+                    "opacity": "0"
+                  }
+                }
+              },
+              "animation": {
+                "terminal-blink": "terminal-blink 1s infinite"
+              }
+            }
+          }
+        }
+      },
+      "css": {
+        ".terminal-scrollbar::-webkit-scrollbar": {
+          "width": "6px"
+        },
+        ".terminal-scrollbar::-webkit-scrollbar-track": {
+          "background": "transparent"
+        },
+        ".terminal-scrollbar::-webkit-scrollbar-thumb": {
+          "background": "rgba(74, 222, 128, 0.3)",
+          "border-radius": "3px"
+        },
+        ".terminal-scrollbar::-webkit-scrollbar-thumb:hover": {
+          "background": "rgba(74, 222, 128, 0.5)"
+        },
+        ".terminal-scrollbar": {
+          "scrollbar-width": "thin",
+          "scrollbar-color": "rgba(74, 222, 128, 0.3) transparent"
+        }
+      },
+      "files": [
+        {
+          "path": "components/ui/terminal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-controls",
+      "type": "registry:ui",
+      "title": "Terminal Controls",
+      "description": "Window control buttons (close, minimize, maximize) for the terminal.",
+      "dependencies": [
+        "class-variance-authority",
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/terminal.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-controls.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-slider",
+      "type": "registry:ui",
+      "title": "Terminal Slider",
+      "description": "An ASCII slider component for terminal interfaces.",
+      "dependencies": [
+        "@radix-ui/react-slider",
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/terminal.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "thinking-indicator",
+      "type": "registry:ui",
+      "title": "Thinking Indicator",
+      "description": "Animated thinking state while the agent works — dot matrix, ASCII spinner, cursor, blob.",
+      "dependencies": [
+        "lucide-react",
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/terminal.json"
+      ],
+      "tailwind": {
+        "config": {
+          "theme": {
+            "extend": {
+              "keyframes": {
+                "terminal-think-spin": {
+                  "0%": {
+                    "opacity": "0.3"
+                  },
+                  "50%": {
+                    "opacity": "1"
+                  },
+                  "100%": {
+                    "opacity": "0.3"
+                  }
+                },
+                "terminal-think-blob": {
+                  "0%": {
+                    "borderRadius": "60% 40% 30% 70% / 60% 30% 70% 40%",
+                    "opacity": "0.4",
+                    "transform": "scale(0.85)"
+                  },
+                  "50%": {
+                    "borderRadius": "30% 60% 70% 40% / 50% 60% 30% 60%",
+                    "opacity": "0.9",
+                    "transform": "scale(1.05)"
+                  },
+                  "100%": {
+                    "borderRadius": "60% 40% 30% 70% / 60% 30% 70% 40%",
+                    "opacity": "0.4",
+                    "transform": "scale(0.85)"
+                  }
+                }
+              },
+              "animation": {
+                "terminal-think-spin": "terminal-think-spin 1.6s ease-in-out infinite",
+                "terminal-think-blob": "terminal-think-blob 2.8s ease-in-out infinite"
+              }
+            }
+          }
+        }
+      },
+      "css": {},
+      "files": [
+        {
+          "path": "components/ui/terminal-thinking-indicator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-plugin-types",
+      "type": "registry:lib",
+      "title": "CLI Plugin Types",
+      "description": "Type definitions for the CLI plugin framework supporting Ink v6.6.0+ and Pastel v4.0.0+.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/types.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-terminal-bridge",
+      "type": "registry:lib",
+      "title": "CLI Terminal Bridge",
+      "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/cli-terminal-bridge.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-version-negotiator",
+      "type": "registry:lib",
+      "title": "CLI Version Negotiator",
+      "description": "Semver-based version compatibility and feature negotiation for CLI plugins.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/adapters/version-negotiator.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-base-adapter",
+      "type": "registry:lib",
+      "title": "CLI Base Adapter",
+      "description": "Abstract base class for CLI library adapters.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/adapters/base-adapter.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-ink-adapter",
+      "type": "registry:lib",
+      "title": "Ink v6 Adapter",
+      "description": "Adapter for Ink v6.6.0+ CLI components. Bridges Ink apps to OpenTUI terminal.",
+      "dependencies": [
+        "ink@^6.6.0"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/adapters/ink-adapter.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-pastel-adapter",
+      "type": "registry:lib",
+      "title": "Pastel v4 Adapter",
+      "description": "Adapter for Pastel v4.0.0+ CLI components (future implementation).",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/adapters/pastel-adapter.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-adapters",
+      "type": "registry:lib",
+      "title": "CLI Adapters",
+      "description": "All CLI library adapters (Ink, Pastel) with version negotiation.",
+      "dependencies": [
+        "ink@^6.6.0"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-ink-adapter.json",
+        "https://opentui.vercel.app/r/cli-pastel-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/adapters/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-app-registry",
+      "type": "registry:lib",
+      "title": "CLI App Registry",
+      "description": "Registry for managing CLI application registration and lookup.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/cli-app-registry.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-plugin-host",
+      "type": "registry:lib",
+      "title": "CLI Plugin Host",
+      "description": "Host for managing CLI app execution, lifecycle, and adapters.",
+      "dependencies": [
+        "ink@^6.6.0"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-app-registry.json",
+        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
+        "https://opentui.vercel.app/r/cli-ink-adapter.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/cli-plugin-host.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-app-builder",
+      "type": "registry:lib",
+      "title": "CLI App Builder",
+      "description": "Fluent API for creating CLI applications with type-safe configuration.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/create-cli-app.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cli-plugin",
+      "type": "registry:lib",
+      "title": "CLI Plugin Framework",
+      "description": "Complete CLI plugin framework for OpenTUI. Supports Ink v6.6.0+ and Pastel v4.0.0+ with version negotiation, app registry, and fluent builder API.",
+      "dependencies": [
+        "ink@^6.6.0"
+      ],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
+        "https://opentui.vercel.app/r/cli-adapters.json",
+        "https://opentui.vercel.app/r/cli-app-registry.json",
+        "https://opentui.vercel.app/r/cli-plugin-host.json",
+        "https://opentui.vercel.app/r/cli-app-builder.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/cli/index.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}
