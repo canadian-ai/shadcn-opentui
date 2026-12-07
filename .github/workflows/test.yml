@@ -33,6 +33,9 @@ jobs:
 
       - run: bun vitest run
 
+      - name: Render with real OpenTUI
+        run: bun run test:opentui
+
       - name: Check registry health
         run: |
           bun run registry:check-boundaries
