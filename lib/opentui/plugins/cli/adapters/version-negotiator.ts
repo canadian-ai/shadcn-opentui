@@ -411,6 +411,3 @@ export class VersionNegotiator {
 
 // Export singleton instance
 export const versionNegotiator = new VersionNegotiator()
-
-// Export utility functions
-export { parseVersion, compareVersions, satisfiesRange }
