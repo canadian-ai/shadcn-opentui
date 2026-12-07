@@ -17,7 +17,13 @@
         "tailwindcss-animate",
         "tailwindcss"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "utils",
+        "https://opentui.vercel.app/r/terminal-types.json",
+        "https://opentui.vercel.app/r/terminal-themes.json",
+        "https://opentui.vercel.app/r/terminal-renderers.json",
+        "https://opentui.vercel.app/r/terminal-theme-selector.json"
+      ],
       "tailwind": {
         "config": {
           "theme": {
@@ -76,7 +82,10 @@
         "clsx"
       ],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/terminal.json"
+        "utils",
+        "button",
+        "https://opentui.vercel.app/r/terminal.json",
+        "https://opentui.vercel.app/r/terminal-slider.json"
       ],
       "files": [
         {
@@ -96,6 +105,7 @@
         "clsx"
       ],
       "registryDependencies": [
+        "utils",
         "https://opentui.vercel.app/r/terminal.json"
       ],
       "files": [
@@ -116,6 +126,7 @@
         "clsx"
       ],
       "registryDependencies": [
+        "utils",
         "https://opentui.vercel.app/r/terminal.json"
       ],
       "tailwind": {
@@ -169,16 +180,122 @@
       ]
     },
     {
+      "name": "terminal-types",
+      "type": "registry:lib",
+      "title": "Terminal Types",
+      "description": "Type definitions shared by the terminal components.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/types.ts",
+          "type": "registry:lib",
+          "target": "lib/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "terminal-themes",
+      "type": "registry:lib",
+      "title": "Terminal Themes",
+      "description": "Terminal colour themes, the theme provider and theme utilities.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/opentui/themes.tsx",
+          "type": "registry:lib",
+          "target": "lib/opentui/themes.tsx"
+        },
+        {
+          "path": "lib/opentui/theme-utils.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/theme-utils.ts"
+        }
+      ]
+    },
+    {
+      "name": "terminal-renderers",
+      "type": "registry:lib",
+      "title": "Terminal Renderers",
+      "description": "Renderers that turn command output into terminal lines.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/opentui/renderers.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/renderers.ts"
+        }
+      ]
+    },
+    {
+      "name": "terminal-theme-selector",
+      "type": "registry:ui",
+      "title": "Terminal Theme Selector",
+      "description": "Searchable picker for terminal themes.",
+      "dependencies": [
+        "lucide-react",
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://opentui.vercel.app/r/terminal-themes.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-theme-selector.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "opentui-types",
+      "type": "registry:lib",
+      "title": "OpenTUI Types",
+      "description": "Runtime type definitions for OpenTUI: terminal lines, runtime context and commands.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/opentui/types.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "opentui-plugin-types",
+      "type": "registry:lib",
+      "title": "OpenTUI Plugin Types",
+      "description": "Type definitions for OpenTUI plugins.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/opentui-types.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/plugins/types.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/types.ts"
+        }
+      ]
+    },
+    {
       "name": "cli-plugin-types",
       "type": "registry:lib",
       "title": "CLI Plugin Types",
       "description": "Type definitions for the CLI plugin framework supporting Ink v6.6.0+ and Pastel v4.0.0+.",
       "dependencies": [],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "https://opentui.vercel.app/r/opentui-types.json"
+      ],
       "files": [
         {
           "path": "lib/opentui/plugins/cli/types.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/types.ts"
         }
       ]
     },
@@ -189,12 +306,14 @@
       "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
       "dependencies": [],
       "registryDependencies": [
+        "https://opentui.vercel.app/r/opentui-types.json",
         "https://opentui.vercel.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
           "path": "lib/opentui/plugins/cli/cli-terminal-bridge.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/cli-terminal-bridge.ts"
         }
       ]
     },
@@ -210,7 +329,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/adapters/version-negotiator.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/adapters/version-negotiator.ts"
         }
       ]
     },
@@ -227,7 +347,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/adapters/base-adapter.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/adapters/base-adapter.ts"
         }
       ]
     },
@@ -247,7 +368,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/adapters/ink-adapter.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/adapters/ink-adapter.ts"
         }
       ]
     },
@@ -265,7 +387,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/adapters/pastel-adapter.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/adapters/pastel-adapter.ts"
         }
       ]
     },
@@ -286,7 +409,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/adapters/index.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/adapters/index.ts"
         }
       ]
     },
@@ -302,7 +426,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/cli-app-registry.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/cli-app-registry.ts"
         }
       ]
     },
@@ -315,6 +440,7 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
+        "https://opentui.vercel.app/r/opentui-types.json",
         "https://opentui.vercel.app/r/cli-plugin-types.json",
         "https://opentui.vercel.app/r/cli-app-registry.json",
         "https://opentui.vercel.app/r/cli-terminal-bridge.json",
@@ -323,7 +449,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/cli-plugin-host.ts",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/cli-plugin-host.ts"
         }
       ]
     },
@@ -339,7 +466,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/create-cli-app.tsx",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/create-cli-app.tsx"
         }
       ]
     },
@@ -352,6 +480,8 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
+        "https://opentui.vercel.app/r/opentui-types.json",
+        "https://opentui.vercel.app/r/opentui-plugin-types.json",
         "https://opentui.vercel.app/r/cli-plugin-types.json",
         "https://opentui.vercel.app/r/cli-terminal-bridge.json",
         "https://opentui.vercel.app/r/cli-adapters.json",
@@ -362,7 +492,8 @@
       "files": [
         {
           "path": "lib/opentui/plugins/cli/index.tsx",
-          "type": "registry:ui"
+          "type": "registry:lib",
+          "target": "lib/opentui/plugins/cli/index.tsx"
         }
       ]
     }

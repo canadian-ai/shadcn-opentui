@@ -31,7 +31,7 @@ const COMPONENTS = [
     title: 'Terminal',
     description: 'A fully featured terminal emulator component with command history, autocomplete, and theming.',
     dependencies: ['lucide-react', 'tailwind-merge', 'clsx', 'tailwindcss-animate', 'tailwindcss'],
-    registryDependencies: [],
+    registryDependencies: ['utils', 'terminal-types', 'terminal-themes', 'terminal-renderers', 'terminal-theme-selector'],
     tailwind: {
       config: {
         theme: {
@@ -77,7 +77,8 @@ const COMPONENTS = [
     description: 'Window control buttons (close, minimize, maximize) for the terminal.',
     dependencies: ['class-variance-authority', 'tailwind-merge', 'clsx'],
     files: ['components/ui/terminal-controls.tsx'],
-    registryDependencies: ['terminal'],
+    // `button` is the shadcn/ui button.
+    registryDependencies: ['utils', 'button', 'terminal', 'terminal-slider'],
   },
   {
     name: 'terminal-slider',
@@ -86,7 +87,7 @@ const COMPONENTS = [
     description: 'An ASCII slider component for terminal interfaces.',
     dependencies: ['@radix-ui/react-slider', 'tailwind-merge', 'clsx'],
     files: ['components/ui/terminal-slider.tsx'],
-    registryDependencies: ['terminal'],
+    registryDependencies: ['utils', 'terminal'],
   },
   {
     name: 'thinking-indicator',
@@ -94,7 +95,7 @@ const COMPONENTS = [
     title: 'Thinking Indicator',
     description: 'Animated thinking state while the agent works — dot matrix, ASCII spinner, cursor, blob.',
     dependencies: ['lucide-react', 'tailwind-merge', 'clsx'],
-    registryDependencies: ['terminal'],
+    registryDependencies: ['utils', 'terminal'],
     tailwind: {
       config: {
         theme: {
@@ -124,6 +125,65 @@ const COMPONENTS = [
   },
 ]
 
+// Shared modules that components and plugins import. Each is its own item so
+// that two items needing the same module install one copy of it.
+const SHARED = [
+  {
+    name: 'terminal-types',
+    type: 'registry:lib',
+    title: 'Terminal Types',
+    description: 'Type definitions shared by the terminal components.',
+    dependencies: [],
+    registryDependencies: [],
+    files: ['lib/types.ts'],
+  },
+  {
+    name: 'terminal-themes',
+    type: 'registry:lib',
+    title: 'Terminal Themes',
+    description: 'Terminal colour themes, the theme provider and theme utilities.',
+    dependencies: [],
+    registryDependencies: [],
+    files: ['lib/opentui/themes.tsx', 'lib/opentui/theme-utils.ts'],
+  },
+  {
+    name: 'terminal-renderers',
+    type: 'registry:lib',
+    title: 'Terminal Renderers',
+    description: 'Renderers that turn command output into terminal lines.',
+    dependencies: [],
+    registryDependencies: [],
+    files: ['lib/opentui/renderers.ts'],
+  },
+  {
+    name: 'terminal-theme-selector',
+    type: 'registry:ui',
+    title: 'Terminal Theme Selector',
+    description: 'Searchable picker for terminal themes.',
+    dependencies: ['lucide-react', 'tailwind-merge', 'clsx'],
+    registryDependencies: ['utils', 'terminal-themes'],
+    files: ['components/ui/terminal-theme-selector.tsx'],
+  },
+  {
+    name: 'opentui-types',
+    type: 'registry:lib',
+    title: 'OpenTUI Types',
+    description: 'Runtime type definitions for OpenTUI: terminal lines, runtime context and commands.',
+    dependencies: [],
+    registryDependencies: [],
+    files: ['lib/opentui/types.ts'],
+  },
+  {
+    name: 'opentui-plugin-types',
+    type: 'registry:lib',
+    title: 'OpenTUI Plugin Types',
+    description: 'Type definitions for OpenTUI plugins.',
+    dependencies: [],
+    registryDependencies: ['opentui-types'],
+    files: ['lib/opentui/plugins/types.ts'],
+  },
+]
+
 // Plugin components to include in the registry
 const PLUGINS = [
   {
@@ -132,7 +192,7 @@ const PLUGINS = [
     title: 'CLI Plugin Types',
     description: 'Type definitions for the CLI plugin framework supporting Ink v6.6.0+ and Pastel v4.0.0+.',
     dependencies: [],
-    registryDependencies: [],
+    registryDependencies: ['opentui-types'],
     files: ['lib/opentui/plugins/cli/types.ts'],
   },
   {
@@ -141,7 +201,7 @@ const PLUGINS = [
     title: 'CLI Terminal Bridge',
     description: 'Bridge between CLI apps and OpenTUI terminal I/O.',
     dependencies: [],
-    registryDependencies: ['cli-plugin-types'],
+    registryDependencies: ['opentui-types', 'cli-plugin-types'],
     files: ['lib/opentui/plugins/cli/cli-terminal-bridge.ts'],
   },
   {
@@ -204,7 +264,7 @@ const PLUGINS = [
     title: 'CLI Plugin Host',
     description: 'Host for managing CLI app execution, lifecycle, and adapters.',
     dependencies: ['ink@^6.6.0'],
-    registryDependencies: ['cli-plugin-types', 'cli-app-registry', 'cli-terminal-bridge', 'cli-ink-adapter'],
+    registryDependencies: ['opentui-types', 'cli-plugin-types', 'cli-app-registry', 'cli-terminal-bridge', 'cli-ink-adapter'],
     files: ['lib/opentui/plugins/cli/cli-plugin-host.ts'],
   },
   {
@@ -223,8 +283,10 @@ const PLUGINS = [
     description: 'Complete CLI plugin framework for OpenTUI. Supports Ink v6.6.0+ and Pastel v4.0.0+ with version negotiation, app registry, and fluent builder API.',
     dependencies: ['ink@^6.6.0'],
     registryDependencies: [
+      'opentui-types',
+      'opentui-plugin-types',
       'cli-plugin-types',
-      'cli-terminal-bridge', 
+      'cli-terminal-bridge',
       'cli-adapters',
       'cli-app-registry',
       'cli-plugin-host',
@@ -244,7 +306,7 @@ function readComponentFile(filePath) {
   return readFileSync(fullPath, 'utf-8')
 }
 
-const LOCAL_ITEM_NAMES = new Set([...COMPONENTS, ...PLUGINS].map((item) => item.name))
+const LOCAL_ITEM_NAMES = new Set([...COMPONENTS, ...SHARED, ...PLUGINS].map((item) => item.name))
 
 // The shadcn CLI resolves a bare registry dependency (`terminal`) against
 // shadcn/ui itself, so a dependency on an item from this registry is written
@@ -258,19 +320,25 @@ function resolveRegistryDependency(dependency) {
     : dependency
 }
 
+// A file under lib/ is a `registry:lib` file and keeps its path as its target,
+// so relative imports between lib files (`../../types`) still resolve once
+// installed. Component files are `registry:ui` and go to the user's `ui`
+// alias, next to the shadcn/ui components they import (`./button`).
+function toRegistryFile(filePath) {
+  const content = readComponentFile(filePath)
+  if (!content) throw new Error(`Registry file not found: ${filePath}`)
+  if (filePath.startsWith('lib/')) {
+    return { path: filePath, content, type: 'registry:lib', target: filePath }
+  }
+  if (filePath.startsWith('components/ui/')) {
+    return { path: filePath, content, type: 'registry:ui' }
+  }
+  throw new Error(`No registry file type for ${filePath}`)
+}
+
 // Generate registry item for a component
 function generateRegistryItem(component) {
-  const files = component.files
-    .map((filePath) => {
-      const content = readComponentFile(filePath)
-      if (!content) return null
-      return {
-        path: filePath,
-        content,
-        type: 'registry:ui',
-      }
-    })
-    .filter(Boolean)
+  const files = component.files.map(toRegistryFile)
 
   return {
     $schema: REGISTRY_ITEM_SCHEMA,
@@ -298,7 +366,7 @@ function toIndexItem({ $schema, files, ...item }) {
 
 // Generate the full registry
 function generateRegistry() {
-  const allItems = [...COMPONENTS, ...PLUGINS]
+  const allItems = [...COMPONENTS, ...SHARED, ...PLUGINS]
   
   const registry = {
     $schema: REGISTRY_SCHEMA,
@@ -349,6 +417,7 @@ function build() {
   const manifest = {
     version: '1.0.0',
     components: COMPONENTS.map((c) => c.name),
+    shared: SHARED.map((s) => s.name),
     plugins: PLUGINS.map((p) => p.name),
     generatedAt: new Date().toISOString(),
   }

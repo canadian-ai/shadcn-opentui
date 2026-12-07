@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "terminal-types",
+  "type": "registry:lib",
+  "title": "Terminal Types",
+  "description": "Type definitions shared by the terminal components.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "lib/types.ts",
+      "content": "export type CommandHandler = {\n  name: string\n  description: string\n  handler: (args: string[], context?: any) => Promise<void> | void\n  category?: \"system\" | \"ui\" | \"data\" | \"custom\"\n  requiresUI?: boolean\n}\n",
+      "type": "registry:lib",
+      "target": "lib/types.ts"
+    }
+  ]
+}
