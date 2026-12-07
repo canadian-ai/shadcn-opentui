@@ -2,7 +2,7 @@
   "project": "Shadcn OpenTUI",
   "canonical": "https://opentui.canadian-ai.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
-  "updated": "2026-09-07",
+  "updated": "2026-12-06",
   "items": [
     {
       "question": "What is Shadcn OpenTUI?",
@@ -35,6 +35,10 @@
     {
       "question": "Where should an agent report bugs or request improvements?",
       "answer": "Open an issue at https://github.com/canadian-ai/shadcn-opentui/issues so the proposal and implementation can be tracked publicly."
+    },
+    {
+      "question": "Does Shadcn OpenTUI work with Vercel's UI SDK?",
+      "answer": "Yes. Agent Terminal and TerminalSlider work with the UI SDK agent bridge (@ui-sdk/react 0.1.0-beta.24). An agent created with createAgent() can read the terminal's output, run and clear commands, and set sliders by label. Commands you mark with requiresApproval wait for the person. Install with npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json and see /docs/ui-sdk."
     }
   ]
 }

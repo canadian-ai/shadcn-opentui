@@ -98,9 +98,10 @@
       "name": "terminal-slider",
       "type": "registry:ui",
       "title": "Terminal Slider",
-      "description": "An ASCII slider component for terminal interfaces.",
+      "description": "An ASCII slider for terminal interfaces, built on the UI SDK Slider so agents can read and set it.",
       "dependencies": [
-        "@radix-ui/react-slider",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
         "tailwind-merge",
         "clsx"
       ],
@@ -111,6 +112,25 @@
       "files": [
         {
           "path": "components/ui/terminal-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-agent",
+      "type": "registry:ui",
+      "title": "Agent Terminal",
+      "description": "A Terminal that agents can use through the UI SDK agent bridge: run and clear actions, readable output, and approval for risky commands.",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://opentui.canadian-ai.app/r/terminal.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-agent.tsx",
           "type": "registry:ui"
         }
       ]

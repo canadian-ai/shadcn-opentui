@@ -29,6 +29,10 @@ Inspect the copied source before editing it. The intended workflow is copy, own,
 7. Respect an explicit terminal theme context; otherwise use a coherent dark fallback.
 8. Run the target project's tests and type checks.
 
+## Let a browser agent drive the terminal (UI SDK)
+
+When an agent in the page should use the terminal, install Agent Terminal (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json`), create the UI SDK bridge once with `createAgent()` from `@ui-sdk/react/agent`, and render `<AgentTerminal label="..." requiresApproval={...} />`. The agent calls `run` or `clear` by label and reads output from the snapshot `value`. Flag destructive or production commands in `requiresApproval`. Add `@import "@ui-sdk/core/layer.css";` above Tailwind. Guide: https://opentui.canadian-ai.app/docs/ui-sdk
+
 ## Theme safety
 
 Do not let automated theme animation fight active user interaction. Theme preview effects should depend on stable values such as a theme name, not recreated callback or object identities.

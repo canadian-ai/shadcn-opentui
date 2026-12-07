@@ -84,10 +84,20 @@ const COMPONENTS = [
     name: 'terminal-slider',
     type: 'registry:ui',
     title: 'Terminal Slider',
-    description: 'An ASCII slider component for terminal interfaces.',
-    dependencies: ['@radix-ui/react-slider', 'tailwind-merge', 'clsx'],
+    description: 'An ASCII slider for terminal interfaces, built on the UI SDK Slider so agents can read and set it.',
+    dependencies: ['@ui-sdk/core@0.1.0-beta.24', '@ui-sdk/react@0.1.0-beta.24', 'tailwind-merge', 'clsx'],
     files: ['components/ui/terminal-slider.tsx'],
     registryDependencies: ['utils', 'terminal'],
+  },
+  {
+    name: 'terminal-agent',
+    type: 'registry:ui',
+    title: 'Agent Terminal',
+    description:
+      'A Terminal that agents can use through the UI SDK agent bridge: run and clear actions, readable output, and approval for risky commands.',
+    dependencies: ['@ui-sdk/core@0.1.0-beta.24', '@ui-sdk/react@0.1.0-beta.24'],
+    files: ['components/ui/terminal-agent.tsx'],
+    registryDependencies: ['terminal'],
   },
   {
     name: 'thinking-indicator',

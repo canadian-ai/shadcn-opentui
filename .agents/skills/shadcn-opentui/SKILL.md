@@ -45,6 +45,10 @@ Prefer one continuous session surface over a collection of unrelated cards. A go
 - explicit approval state;
 - final result or error.
 
+## Let a browser agent drive the terminal (UI SDK)
+
+When an agent in the page should use the terminal, install Agent Terminal (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json`), create the UI SDK bridge once with `createAgent()` from `@ui-sdk/react/agent`, and render `<AgentTerminal label="..." requiresApproval={...} />`. The agent calls `run` or `clear` by label and reads output from the snapshot `value`. Flag destructive or production commands in `requiresApproval`. Add `@import "@ui-sdk/core/layer.css";` above Tailwind. Guide: https://opentui.canadian-ai.app/docs/ui-sdk
+
 ## Theme safety
 
 Theme preview code must not create React update loops.

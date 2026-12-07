@@ -43,6 +43,8 @@
     "@radix-ui/react-slot": "latest",
     "@radix-ui/react-tabs": "latest",
     "@radix-ui/react-tooltip": "latest",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "@vercel/analytics": "latest",
     "antlr4ng": "^3.0.16",
     "class-variance-authority": "^0.7.1",

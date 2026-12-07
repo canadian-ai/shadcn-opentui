@@ -18,9 +18,20 @@ Recommended agent prompt:
 
 > Install Shadcn OpenTUI's terminal component, inspect the copied source, then build my requested terminal workflow with typed commands, streaming-friendly output, and explicit approval before destructive actions. Keep the source local and editable.
 
+## Let an agent use the terminal (UI SDK)
+
+Agent Terminal works with Vercel's UI SDK agent bridge (`createAgent` from `@ui-sdk/react/agent`, 0.1.0-beta.24). An agent reads its latest output and can call `run` and `clear`; commands matched by `requiresApproval` wait for the person. TerminalSlider is built on the UI SDK Slider, so an agent can `setValue` it by label.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json
+```
+
+Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in your global stylesheet. Guide: /docs/ui-sdk
+
 ## Read next
 
 - Agent quickstart and templates: /docs/agents
+- UI SDK agent bridge: /docs/ui-sdk
 - Terminal component: /docs/components/terminal
 - Installation: /docs/installation
 - Quick start: /docs/quick-start

@@ -22,8 +22,29 @@ interface TerminalCommand {
   requiresUI?: boolean
 }
 
+/**
+ * Drives a Terminal from code, such as an agent bridge or a test, through the
+ * same path as a typed command. Pass a ref as `controllerRef`.
+ */
+interface TerminalController {
+  /** Runs a command as if it was typed and submitted. Resolves when it finishes. Throws while another command runs. */
+  run: (command: string) => Promise<void>
+  /** Clears the output. */
+  clear: () => void
+  /** Writes a line to the output. */
+  print: (content: string, type?: TerminalLine["type"]) => void
+  /** The current output lines, including lines written by the command that just finished. */
+  getLines: () => TerminalLine[]
+  /** Whether a command is running. */
+  isBusy: () => boolean
+}
+
 interface TerminalProps extends React.HTMLAttributes<HTMLDivElement> {
   prompt?: string
+  /** Receives a TerminalController for running commands from code. */
+  controllerRef?: React.Ref<TerminalController>
+  /** Called with the output lines whenever they change. */
+  onLinesChange?: (lines: TerminalLine[]) => void
   welcomeMessage?: string[]
   commands?: Record<string, CommandHandler>
   onCommand?: (command: string, args: string[]) => Promise<void> | void
@@ -388,6 +409,8 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       style,
       defaultTheme,
       themes,
+      controllerRef,
+      onLinesChange,
       ...props
     },
     ref,
@@ -400,10 +423,23 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
         timestamp: new Date(),
       })),
     )
+    // Mirrors `lines` without waiting for a render, so a controller can read
+    // the output of a command as soon as it finishes. Every change goes
+    // through commitLines.
+    const linesRef = useRef(lines)
+    const onLinesChangeRef = useRef(onLinesChange)
+    onLinesChangeRef.current = onLinesChange
+    const commitLines = useCallback((update: (prev: TerminalLine[]) => TerminalLine[]) => {
+      const next = update(linesRef.current)
+      if (next === linesRef.current) return
+      linesRef.current = next
+      setLines(next)
+      onLinesChangeRef.current?.(next)
+    }, [])
     const welcomeMessageSignature = welcomeMessage.join("\u0000")
 
     useEffect(() => {
-      setLines((prev) => {
+      commitLines((prev) => {
         const nonWelcomeLines = prev.filter((line) => !line.id.startsWith("welcome-"))
         const nextWelcomeLines = welcomeMessage.map((msg, i) => ({
           id: `welcome-${i}`,
@@ -413,7 +449,7 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
         }))
         return [...nextWelcomeLines, ...nonWelcomeLines].slice(-maxLines)
       })
-    }, [welcomeMessageSignature, maxLines])
+    }, [welcomeMessageSignature, maxLines, commitLines])
 
     const [currentInput, setCurrentInput] = useState("")
     const [isProcessing, setIsProcessing] = useState(false)
@@ -491,17 +527,17 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
           timestamp: new Date(),
         }
 
-        setLines((prev) => {
+        commitLines((prev) => {
           const newLines = [...prev, newLine]
           return newLines.length > maxLines ? newLines.slice(-maxLines) : newLines
         })
       },
-      [maxLines],
+      [maxLines, commitLines],
     )
 
     const updateLastLine = useCallback(
       (content: string, type?: TerminalLine["type"]) => {
-        setLines((prev) => {
+        commitLines((prev) => {
           if (prev.length === 0) return prev
           const newLines = [...prev]
           const lastLine = newLines[newLines.length - 1]
@@ -514,12 +550,12 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
           return newLines
         })
       },
-      [],
+      [commitLines],
     )
 
     const clearLines = useCallback(() => {
-      setLines([])
-    }, [])
+      commitLines(() => [])
+    }, [commitLines])
 
     const opentuiContext: OpenTUIContext = {
       state: opentuiState[0],
@@ -1105,31 +1141,64 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       setUserScrolledUp(!isAtBottom)
     }, [])
 
+    // One path for typed commands and commands run through the controller.
+    // processingRef blocks a second command while one runs, before the
+    // isProcessing state has rendered.
+    const processingRef = useRef(false)
+    const runCommand = useCallback(
+      async (command: string) => {
+        const input = command.trim()
+        if (!input) return
+        if (processingRef.current) {
+          throw new Error("The terminal is still running a command.")
+        }
+        processingRef.current = true
+
+        setUserScrolledUp(false)
+        setIsProcessing(true)
+
+        addLine(`${prompt} ${input}`, "input")
+
+        setCommandHistory((prev) => {
+          const newHistory = [...prev, input]
+          return newHistory.slice(-100)
+        })
+        setHistoryIndex(-1)
+
+        try {
+          await processCommand(input)
+        } catch (error) {
+          addLine(`Error: ${error instanceof Error ? error.message : "Unknown error"}`, "error")
+        } finally {
+          processingRef.current = false
+          setIsProcessing(false)
+        }
+      },
+      [prompt, addLine, processCommand],
+    )
+
     const handleSubmit = useCallback(async () => {
       if (!currentInput.trim() || isProcessing) return
 
-      setUserScrolledUp(false)
-
-      const input = currentInput.trim()
+      const input = currentInput
       setCurrentInput("")
-      setIsProcessing(true)
+      await runCommand(input)
+    }, [currentInput, isProcessing, runCommand])
 
-      addLine(`${prompt} ${input}`, "input")
+    const runCommandRef = useRef(runCommand)
+    runCommandRef.current = runCommand
 
-      setCommandHistory((prev) => {
-        const newHistory = [...prev, input]
-        return newHistory.slice(-100)
-      })
-      setHistoryIndex(-1)
-
-      try {
-        await processCommand(input)
-      } catch (error) {
-        addLine(`Error: ${error instanceof Error ? error.message : "Unknown error"}`, "error")
-      } finally {
-        setIsProcessing(false)
-      }
-    }, [currentInput, isProcessing, prompt, addLine, processCommand])
+    React.useImperativeHandle(
+      controllerRef,
+      () => ({
+        run: (command: string) => runCommandRef.current(command),
+        clear: clearLines,
+        print: addLine,
+        getLines: () => linesRef.current,
+        isBusy: () => processingRef.current,
+      }),
+      [clearLines, addLine],
+    )
 
     useEffect(() => {
       return () => {
@@ -1338,4 +1407,4 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
 Terminal.displayName = "Terminal"
 
 export { Terminal }
-export type { TerminalProps, TerminalLine, TerminalCommand, OpenTUIContext }
+export type { TerminalController, TerminalProps, TerminalLine, TerminalCommand, OpenTUIContext }
