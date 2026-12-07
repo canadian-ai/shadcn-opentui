@@ -6,7 +6,7 @@
   "description": "Registry for managing CLI application registration and lookup.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/cli-plugin-types.json"
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

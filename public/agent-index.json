@@ -1,10 +1,10 @@
 {
   "name": "Shadcn OpenTUI",
   "description": "Inspectable shadcn/React terminal components and agent-session primitives for browser applications.",
-  "canonical_url": "https://opentui.vercel.app",
+  "canonical_url": "https://opentui.canadian-ai.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
   "issues": "https://github.com/canadian-ai/shadcn-opentui/issues",
-  "install": "npx shadcn@latest add https://opentui.vercel.app/r/terminal.json",
+  "install": "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json",
   "recommended_entrypoints": {
     "short_context": "/llms.txt",
     "full_context": "/llms-full.txt",

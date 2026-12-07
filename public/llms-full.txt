@@ -1,6 +1,6 @@
 # Shadcn OpenTUI — Full Agent Context
 
-Canonical site: https://opentui.vercel.app
+Canonical site: https://opentui.canadian-ai.app
 Canonical repository: https://github.com/canadian-ai/shadcn-opentui
 Issues: https://github.com/canadian-ai/shadcn-opentui/issues
 
@@ -13,14 +13,14 @@ This project is not the official native OpenTUI runtime. Native OpenTUI and Ink 
 ## Fastest install
 
 ```bash
-npx shadcn@latest add https://opentui.vercel.app/r/terminal.json
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json
 ```
 
 After installation, read the copied source before modifying it. The intended model is copy, own, inspect, and edit.
 
 ## Recommended coding-agent prompt
 
-Install Shadcn OpenTUI's terminal component from https://opentui.vercel.app/r/terminal.json. Then render it in my React/Next.js app with a typed command handler, streaming-friendly output, and an approval step before any destructive command. Keep the installed source inspectable and editable in my repo.
+Install Shadcn OpenTUI's terminal component from https://opentui.canadian-ai.app/r/terminal.json. Then render it in my React/Next.js app with a typed command handler, streaming-friendly output, and an approval step before any destructive command. Keep the installed source inspectable and editable in my repo.
 
 ## Agent implementation principles
 

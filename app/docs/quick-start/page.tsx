@@ -80,7 +80,7 @@ export default function QuickStartPage() {
             </p>
             <code className="text-xs block mt-2">
 {`"registries": {
-  "@shadcn-opentui": "https://opentui.vercel.app/r/{name}.json"
+  "@shadcn-opentui": "https://opentui.canadian-ai.app/r/{name}.json"
 }`}
             </code>
           </div>

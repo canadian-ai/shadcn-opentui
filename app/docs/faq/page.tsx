@@ -20,7 +20,7 @@ const faqItems = [
   {
     question: "How do I install the terminal component?",
     answer:
-      "Run: npx shadcn@latest add https://opentui.vercel.app/r/terminal.json. The component source is copied into your project so you and your coding agent can inspect and modify it.",
+      "Run: npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json. The component source is copied into your project so you and your coding agent can inspect and modify it.",
   },
   {
     question: "Can an AI coding agent install and customize it for me?",

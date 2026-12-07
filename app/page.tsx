@@ -566,7 +566,7 @@ function RegistrySetupBlock() {
   const steps = [
     {
       title: "Initialize shadcn with the Shadcn OpenTUI registry",
-      command: "bunx shadcn@latest init -r https://opentui.vercel.app/api/registry",
+      command: "bunx shadcn@latest init -r https://opentui.canadian-ai.app/api/registry",
       description: "Set up shadcn/ui with the independent Shadcn OpenTUI registry.",
     },
     {
@@ -734,8 +734,8 @@ export default function Home() {
               <div className="pt-4 fade-in-up-delay-3">
                 <div className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-black/60 border border-primary/30 font-mono text-sm backdrop-blur-sm">
                   <span className="text-primary">$</span>
-                  <span className="text-foreground">npx shadcn@latest add https://opentui.vercel.app/r/terminal.json</span>
-                  <CopyButton text="npx shadcn@latest add https://opentui.vercel.app/r/terminal.json" />
+                  <span className="text-foreground">npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json</span>
+                  <CopyButton text="npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json" />
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground text-center">
                   Compatible with npm, yarn, pnpm, and bun

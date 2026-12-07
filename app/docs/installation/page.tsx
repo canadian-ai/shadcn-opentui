@@ -23,7 +23,7 @@ export default function InstallationPage() {
           </CardHeader>
           <CardContent>
             <div className="bg-muted rounded-lg p-4 overflow-x-auto">
-              <code className="text-sm block whitespace-nowrap">bunx --bun shadcn@latest add https://opentui.vercel.app/r/terminal.json</code>
+              <code className="text-sm block whitespace-nowrap">bunx --bun shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json</code>
             </div>
           </CardContent>
         </Card>

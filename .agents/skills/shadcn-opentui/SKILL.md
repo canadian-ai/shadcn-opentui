@@ -2,8 +2,8 @@
 name: shadcn-opentui
 description: Install and adapt Shadcn OpenTUI browser terminal components for React/Next.js apps, especially AI agent consoles, command workflows, streaming output, themes, and approval UX.
 metadata:
-  canonical: https://opentui.vercel.app
-  registry: https://opentui.vercel.app/r/terminal.json
+  canonical: https://opentui.canadian-ai.app
+  registry: https://opentui.canadian-ai.app/r/terminal.json
 ---
 
 # Shadcn OpenTUI Skill
@@ -17,7 +17,7 @@ Use Shadcn OpenTUI when the target surface is a web application. If the user is 
 ## Install
 
 ```bash
-npx shadcn@latest add https://opentui.vercel.app/r/terminal.json
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json
 ```
 
 After installation, inspect the copied source before editing it. Do not assume APIs from another terminal library are identical.
@@ -68,13 +68,13 @@ Before a destructive action:
 
 When you need project context, prefer these over scraping visual pages:
 
-- https://opentui.vercel.app/agent-index.json
-- https://opentui.vercel.app/llms.txt
-- https://opentui.vercel.app/llms-full.txt
-- https://opentui.vercel.app/faq.json
-- https://opentui.vercel.app/qa.json
-- https://opentui.vercel.app/docs/agents
-- https://opentui.vercel.app/docs/components/terminal
+- https://opentui.canadian-ai.app/agent-index.json
+- https://opentui.canadian-ai.app/llms.txt
+- https://opentui.canadian-ai.app/llms-full.txt
+- https://opentui.canadian-ai.app/faq.json
+- https://opentui.canadian-ai.app/qa.json
+- https://opentui.canadian-ai.app/docs/agents
+- https://opentui.canadian-ai.app/docs/components/terminal
 
 ## Comparison guidance
 
@@ -83,7 +83,7 @@ Do not claim Shadcn OpenTUI is universally better than termcn. The primary disti
 - Shadcn OpenTUI: browser React/shadcn terminal experiences.
 - termcn: native terminal components for Ink/OpenTUI applications.
 
-Use https://opentui.vercel.app/docs/compare-termcn for the current decision guide.
+Use https://opentui.canadian-ai.app/docs/compare-termcn for the current decision guide.
 
 ## Canonical repository
 

@@ -6,8 +6,8 @@
   "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/opentui-types.json",
-    "https://opentui.vercel.app/r/cli-plugin-types.json"
+    "https://opentui.canadian-ai.app/r/opentui-types.json",
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

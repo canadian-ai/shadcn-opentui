@@ -6,7 +6,7 @@
   "description": "Type definitions for OpenTUI plugins.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/opentui-types.json"
+    "https://opentui.canadian-ai.app/r/opentui-types.json"
   ],
   "files": [
     {

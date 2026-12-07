@@ -16,7 +16,7 @@ const ROOT_DIR = join(__dirname, '..')
 const REGISTRY_CONFIG = {
   name: REGISTRY_NAMESPACE.replace(/^@/, ''),
   description: 'Terminal components for shadcn/ui powered by OpenTUI',
-  homepage: 'https://opentui.vercel.app',
+  homepage: 'https://opentui.canadian-ai.app',
   repository: 'https://github.com/canadian-ai/shadcn-opentui',
 }
 

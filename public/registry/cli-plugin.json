@@ -8,14 +8,14 @@
     "ink@^6.6.0"
   ],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/opentui-types.json",
-    "https://opentui.vercel.app/r/opentui-plugin-types.json",
-    "https://opentui.vercel.app/r/cli-plugin-types.json",
-    "https://opentui.vercel.app/r/cli-terminal-bridge.json",
-    "https://opentui.vercel.app/r/cli-adapters.json",
-    "https://opentui.vercel.app/r/cli-app-registry.json",
-    "https://opentui.vercel.app/r/cli-plugin-host.json",
-    "https://opentui.vercel.app/r/cli-app-builder.json"
+    "https://opentui.canadian-ai.app/r/opentui-types.json",
+    "https://opentui.canadian-ai.app/r/opentui-plugin-types.json",
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+    "https://opentui.canadian-ai.app/r/cli-terminal-bridge.json",
+    "https://opentui.canadian-ai.app/r/cli-adapters.json",
+    "https://opentui.canadian-ai.app/r/cli-app-registry.json",
+    "https://opentui.canadian-ai.app/r/cli-plugin-host.json",
+    "https://opentui.canadian-ai.app/r/cli-app-builder.json"
   ],
   "files": [
     {

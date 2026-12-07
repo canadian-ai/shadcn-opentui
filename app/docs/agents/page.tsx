@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 const codingAgentPrompt = `Use Shadcn OpenTUI for the agent surface in this React app.
-1. Install https://opentui.vercel.app/r/terminal.json with the shadcn CLI.
+1. Install https://opentui.canadian-ai.app/r/terminal.json with the shadcn CLI.
 2. Read the installed Terminal source before changing it.
 3. Add typed commands for inspect, test, and apply.
 4. Stream progress into terminal output instead of replacing the whole UI.

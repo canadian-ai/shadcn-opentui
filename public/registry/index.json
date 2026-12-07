@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "shadcn-opentui",
   "description": "Terminal components for shadcn/ui powered by OpenTUI",
-  "homepage": "https://opentui.vercel.app",
+  "homepage": "https://opentui.canadian-ai.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
   "items": [
     {
@@ -20,10 +20,10 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://opentui.vercel.app/r/terminal-types.json",
-        "https://opentui.vercel.app/r/terminal-themes.json",
-        "https://opentui.vercel.app/r/terminal-renderers.json",
-        "https://opentui.vercel.app/r/terminal-theme-selector.json"
+        "https://opentui.canadian-ai.app/r/terminal-types.json",
+        "https://opentui.canadian-ai.app/r/terminal-themes.json",
+        "https://opentui.canadian-ai.app/r/terminal-renderers.json",
+        "https://opentui.canadian-ai.app/r/terminal-theme-selector.json"
       ],
       "tailwind": {
         "config": {
@@ -87,8 +87,8 @@
       "registryDependencies": [
         "utils",
         "button",
-        "https://opentui.vercel.app/r/terminal.json",
-        "https://opentui.vercel.app/r/terminal-slider.json"
+        "https://opentui.canadian-ai.app/r/terminal.json",
+        "https://opentui.canadian-ai.app/r/terminal-slider.json"
       ],
       "files": [
         {
@@ -111,7 +111,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://opentui.vercel.app/r/terminal.json"
+        "https://opentui.canadian-ai.app/r/terminal.json"
       ],
       "files": [
         {
@@ -134,7 +134,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://opentui.vercel.app/r/terminal.json"
+        "https://opentui.canadian-ai.app/r/terminal.json"
       ],
       "tailwind": {
         "config": {
@@ -257,7 +257,7 @@
       ],
       "registryDependencies": [
         "utils",
-        "https://opentui.vercel.app/r/terminal-themes.json"
+        "https://opentui.canadian-ai.app/r/terminal-themes.json"
       ],
       "files": [
         {
@@ -292,7 +292,7 @@
       "description": "Type definitions for OpenTUI plugins.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/opentui-types.json"
+        "https://opentui.canadian-ai.app/r/opentui-types.json"
       ],
       "files": [
         {
@@ -311,7 +311,7 @@
       "description": "Type definitions for the CLI plugin framework supporting Ink v6.6.0+ and Pastel v4.0.0+.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/opentui-types.json"
+        "https://opentui.canadian-ai.app/r/opentui-types.json"
       ],
       "files": [
         {
@@ -330,8 +330,8 @@
       "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/opentui-types.json",
-        "https://opentui.vercel.app/r/cli-plugin-types.json"
+        "https://opentui.canadian-ai.app/r/opentui-types.json",
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -350,7 +350,7 @@
       "description": "Semver-based version compatibility and feature negotiation for CLI plugins.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -369,8 +369,8 @@
       "description": "Abstract base class for CLI library adapters.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -391,9 +391,9 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-base-adapter.json",
-        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-base-adapter.json",
+        "https://opentui.canadian-ai.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -412,9 +412,9 @@
       "description": "Adapter for Pastel v4.0.0+ CLI components (future implementation).",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-base-adapter.json",
-        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-base-adapter.json",
+        "https://opentui.canadian-ai.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -435,10 +435,10 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-base-adapter.json",
-        "https://opentui.vercel.app/r/cli-ink-adapter.json",
-        "https://opentui.vercel.app/r/cli-pastel-adapter.json",
-        "https://opentui.vercel.app/r/cli-version-negotiator.json"
+        "https://opentui.canadian-ai.app/r/cli-base-adapter.json",
+        "https://opentui.canadian-ai.app/r/cli-ink-adapter.json",
+        "https://opentui.canadian-ai.app/r/cli-pastel-adapter.json",
+        "https://opentui.canadian-ai.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -457,7 +457,7 @@
       "description": "Registry for managing CLI application registration and lookup.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -478,11 +478,11 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/opentui-types.json",
-        "https://opentui.vercel.app/r/cli-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-app-registry.json",
-        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
-        "https://opentui.vercel.app/r/cli-ink-adapter.json"
+        "https://opentui.canadian-ai.app/r/opentui-types.json",
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-app-registry.json",
+        "https://opentui.canadian-ai.app/r/cli-terminal-bridge.json",
+        "https://opentui.canadian-ai.app/r/cli-ink-adapter.json"
       ],
       "files": [
         {
@@ -501,7 +501,7 @@
       "description": "Fluent API for creating CLI applications with type-safe configuration.",
       "dependencies": [],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/cli-plugin-types.json"
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -522,14 +522,14 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "https://opentui.vercel.app/r/opentui-types.json",
-        "https://opentui.vercel.app/r/opentui-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-plugin-types.json",
-        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
-        "https://opentui.vercel.app/r/cli-adapters.json",
-        "https://opentui.vercel.app/r/cli-app-registry.json",
-        "https://opentui.vercel.app/r/cli-plugin-host.json",
-        "https://opentui.vercel.app/r/cli-app-builder.json"
+        "https://opentui.canadian-ai.app/r/opentui-types.json",
+        "https://opentui.canadian-ai.app/r/opentui-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+        "https://opentui.canadian-ai.app/r/cli-terminal-bridge.json",
+        "https://opentui.canadian-ai.app/r/cli-adapters.json",
+        "https://opentui.canadian-ai.app/r/cli-app-registry.json",
+        "https://opentui.canadian-ai.app/r/cli-plugin-host.json",
+        "https://opentui.canadian-ai.app/r/cli-app-builder.json"
       ],
       "files": [
         {

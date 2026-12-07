@@ -6,8 +6,8 @@
   "description": "Abstract base class for CLI library adapters.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/cli-plugin-types.json",
-    "https://opentui.vercel.app/r/cli-version-negotiator.json"
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json",
+    "https://opentui.canadian-ai.app/r/cli-version-negotiator.json"
   ],
   "files": [
     {

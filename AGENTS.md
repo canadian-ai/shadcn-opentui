@@ -49,8 +49,8 @@ Do not claim a behavior is fixed until the relevant test or build passes.
 
 ## Canonical links
 
-- Site: https://opentui.vercel.app
+- Site: https://opentui.canadian-ai.app
 - Repository: https://github.com/canadian-ai/shadcn-opentui
 - Issues: https://github.com/canadian-ai/shadcn-opentui/issues
-- Agent docs: https://opentui.vercel.app/docs/agents
-- LLM index: https://opentui.vercel.app/llms.txt
+- Agent docs: https://opentui.canadian-ai.app/docs/agents
+- LLM index: https://opentui.canadian-ai.app/llms.txt
