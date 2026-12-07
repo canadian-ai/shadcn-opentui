@@ -1,6 +1,6 @@
 {
   "project": "Shadcn OpenTUI",
-  "canonical": "https://opentui.vercel.app",
+  "canonical": "https://opentui.canadian-ai.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
   "updated": "2026-09-07",
   "items": [
@@ -14,7 +14,7 @@
     },
     {
       "question": "How do I install the Terminal component?",
-      "answer": "Run: npx shadcn@latest add https://opentui.vercel.app/r/terminal.json"
+      "answer": "Run: npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json"
     },
     {
       "question": "Can an AI coding agent install and customize it?",

@@ -2,8 +2,8 @@
 name: shadcn-opentui
 description: Install and adapt Shadcn OpenTUI browser terminal components for React/Next.js apps, especially AI agent consoles, command workflows, streaming output, themes, and approval UX.
 metadata:
-  canonical: https://opentui.vercel.app
-  registry: https://opentui.vercel.app/r/terminal.json
+  canonical: https://opentui.canadian-ai.app
+  registry: https://opentui.canadian-ai.app/r/terminal.json
 ---
 
 # Shadcn OpenTUI Skill
@@ -13,7 +13,7 @@ Use Shadcn OpenTUI when the requested terminal-style surface belongs inside a br
 ## Install
 
 ```bash
-npx shadcn@latest add https://opentui.vercel.app/r/terminal.json
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json
 ```
 
 Inspect the copied source before editing it. The intended workflow is copy, own, inspect, and adapt.
@@ -35,13 +35,13 @@ Do not let automated theme animation fight active user interaction. Theme previe
 
 ## Agent resources
 
-- https://opentui.vercel.app/agent-index.json
-- https://opentui.vercel.app/llms.txt
-- https://opentui.vercel.app/llms-full.txt
-- https://opentui.vercel.app/faq.json
-- https://opentui.vercel.app/qa.json
-- https://opentui.vercel.app/docs/agents
-- https://opentui.vercel.app/docs/components/terminal
+- https://opentui.canadian-ai.app/agent-index.json
+- https://opentui.canadian-ai.app/llms.txt
+- https://opentui.canadian-ai.app/llms-full.txt
+- https://opentui.canadian-ai.app/faq.json
+- https://opentui.canadian-ai.app/qa.json
+- https://opentui.canadian-ai.app/docs/agents
+- https://opentui.canadian-ai.app/docs/components/terminal
 
 ## Repository
 

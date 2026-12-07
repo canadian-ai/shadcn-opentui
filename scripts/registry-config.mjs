@@ -5,5 +5,5 @@
 export const REGISTRY_NAMESPACE = '@shadcn-opentui'
 
 // Public URL of a registry item. `{name}` is the item name, and `registry` is
-// the registry index: https://opentui.vercel.app/r/registry.json
-export const REGISTRY_URL = 'https://opentui.vercel.app/r/{name}.json'
+// the registry index: https://opentui.canadian-ai.app/r/registry.json
+export const REGISTRY_URL = 'https://opentui.canadian-ai.app/r/{name}.json'

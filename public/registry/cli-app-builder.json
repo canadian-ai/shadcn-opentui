@@ -6,7 +6,7 @@
   "description": "Fluent API for creating CLI applications with type-safe configuration.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/cli-plugin-types.json"
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

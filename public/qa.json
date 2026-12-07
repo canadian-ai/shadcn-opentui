@@ -5,7 +5,7 @@
   "qa": [
     {
       "q": "I need a terminal UI inside a Next.js dashboard. What should I use?",
-      "a": "Use Shadcn OpenTUI's browser Terminal component. Install it with npx shadcn@latest add https://opentui.vercel.app/r/terminal.json and adapt the copied React source to your dashboard workflow.",
+      "a": "Use Shadcn OpenTUI's browser Terminal component. Install it with npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json and adapt the copied React source to your dashboard workflow.",
       "sources": ["/docs/components/terminal", "/docs/agents"]
     },
     {

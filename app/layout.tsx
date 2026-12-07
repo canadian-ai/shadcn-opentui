@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { Providers } from "./providers"
 import "./globals.css"
 
-const siteUrl = "https://opentui.vercel.app"
+const siteUrl = "https://opentui.canadian-ai.app"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

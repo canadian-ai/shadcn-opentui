@@ -12,7 +12,7 @@
 //   bun run registry:health
 //     checks the built registry in public/registry, served on a local port
 //
-//   bun run registry:health --url "https://opentui.vercel.app/r/{name}.json"
+//   bun run registry:health --url "https://opentui.canadian-ai.app/r/{name}.json"
 //     checks a deployed registry
 //
 // Options:

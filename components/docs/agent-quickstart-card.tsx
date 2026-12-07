@@ -5,8 +5,8 @@ import Link from "next/link"
 import { Bot, Check, Copy, ArrowRight } from "lucide-react"
 import { track } from "@vercel/analytics"
 
-const installCommand = "npx shadcn@latest add https://opentui.vercel.app/r/terminal.json"
-const agentPrompt = `Install Shadcn OpenTUI's terminal component from https://opentui.vercel.app/r/terminal.json. Then render it in my React/Next.js app with a typed command handler, streaming-friendly output, and an approval step before any destructive command. Keep the installed source inspectable and editable in my repo.`
+const installCommand = "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json"
+const agentPrompt = `Install Shadcn OpenTUI's terminal component from https://opentui.canadian-ai.app/r/terminal.json. Then render it in my React/Next.js app with a typed command handler, streaming-friendly output, and an approval step before any destructive command. Keep the installed source inspectable and editable in my repo.`
 
 type CopyTarget = "install" | "prompt"
 

@@ -6,7 +6,7 @@
   "description": "Semver-based version compatibility and feature negotiation for CLI plugins.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/cli-plugin-types.json"
+    "https://opentui.canadian-ai.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

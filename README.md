@@ -8,9 +8,10 @@
 
 Shadcn OpenTUI brings OpenTUI-inspired interaction patterns into React and Next.js applications while keeping the installed source local, readable, and editable. It is an independent browser/web project, not the official native OpenTUI runtime.
 
+- **Site:** [opentui.canadian-ai.app](https://opentui.canadian-ai.app) (opentui.vercel.app redirects here)
 - **Canonical repository:** [canadian-ai/shadcn-opentui](https://github.com/canadian-ai/shadcn-opentui)
-- **Documentation:** [opentui.vercel.app/docs](https://opentui.vercel.app/docs)
-- **Agent quickstart:** [opentui.vercel.app/docs/agents](https://opentui.vercel.app/docs/agents)
+- **Documentation:** [opentui.canadian-ai.app/docs](https://opentui.canadian-ai.app/docs)
+- **Agent quickstart:** [opentui.canadian-ai.app/docs/agents](https://opentui.canadian-ai.app/docs/agents)
 - **Issues and feature requests:** [canadian-ai/shadcn-opentui/issues](https://github.com/canadian-ai/shadcn-opentui/issues)
 
 ## Give this to your coding agent
@@ -18,7 +19,7 @@ Shadcn OpenTUI brings OpenTUI-inspired interaction patterns into React and Next.
 Install the terminal directly:
 
 ```bash
-npx shadcn@latest add https://opentui.vercel.app/r/terminal.json
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json
 ```
 
 Then prompt your agent with:
@@ -39,12 +40,12 @@ The component follows the shadcn copy-own-edit model, so an agent can inspect th
 
 Agents do not need to scrape the visual documentation first:
 
-- [`/agent-index.json`](https://opentui.vercel.app/agent-index.json) — canonical map of agent resources
-- [`/llms.txt`](https://opentui.vercel.app/llms.txt) — concise project context
-- [`/llms-full.txt`](https://opentui.vercel.app/llms-full.txt) — expanded implementation and decision context
-- [`/faq.json`](https://opentui.vercel.app/faq.json) — machine-readable FAQ
-- [`/qa.json`](https://opentui.vercel.app/qa.json) — retrieval-friendly Q&A corpus
-- [`/skills/shadcn-opentui/SKILL.md`](https://opentui.vercel.app/skills/shadcn-opentui/SKILL.md) — published agent skill
+- [`/agent-index.json`](https://opentui.canadian-ai.app/agent-index.json) — canonical map of agent resources
+- [`/llms.txt`](https://opentui.canadian-ai.app/llms.txt) — concise project context
+- [`/llms-full.txt`](https://opentui.canadian-ai.app/llms-full.txt) — expanded implementation and decision context
+- [`/faq.json`](https://opentui.canadian-ai.app/faq.json) — machine-readable FAQ
+- [`/qa.json`](https://opentui.canadian-ai.app/qa.json) — retrieval-friendly Q&A corpus
+- [`/skills/shadcn-opentui/SKILL.md`](https://opentui.canadian-ai.app/skills/shadcn-opentui/SKILL.md) — published agent skill
 - [`AGENTS.md`](./AGENTS.md) — repository-level coding-agent instructions
 
 ## Current focus
@@ -63,7 +64,7 @@ The key distinction is the render target.
 | **Shadcn OpenTUI** | The terminal experience belongs inside a browser React/Next.js product: agent console, deploy/debug panel, in-app terminal, or approval flow. |
 | **termcn** | You are building a native terminal application directly on Ink or OpenTUI and want components designed for terminal-runtime rendering. |
 
-See the full [Shadcn OpenTUI vs termcn decision guide](https://opentui.vercel.app/docs/compare-termcn). The projects overlap in style and distribution ideas but are not one-to-one replacements.
+See the full [Shadcn OpenTUI vs termcn decision guide](https://opentui.canadian-ai.app/docs/compare-termcn). The projects overlap in style and distribution ideas but are not one-to-one replacements.
 
 ## Basic usage
 
@@ -97,7 +98,7 @@ You can also register the full registry in `components.json` under the `@shadcn-
 ```json
 {
   "registries": {
-    "@shadcn-opentui": "https://opentui.vercel.app/r/{name}.json"
+    "@shadcn-opentui": "https://opentui.canadian-ai.app/r/{name}.json"
   }
 }
 ```
@@ -108,7 +109,7 @@ Then install registry items by name with the shadcn CLI:
 npx shadcn@latest add @shadcn-opentui/terminal
 ```
 
-The registry index is published at [`/r/registry.json`](https://opentui.vercel.app/r/registry.json). `bun run registry:health` runs the checks from shadcn's [Registry Health](https://ui.shadcn.com/docs/registry/health) monitor against the built registry: the index, every item, and a `shadcn add --dry-run` of every item.
+The registry index is published at [`/r/registry.json`](https://opentui.canadian-ai.app/r/registry.json). `bun run registry:health` runs the checks from shadcn's [Registry Health](https://ui.shadcn.com/docs/registry/health) monitor against the built registry: the index, every item, and a `shadcn add --dry-run` of every item.
 
 ## Why Hunk matters
 

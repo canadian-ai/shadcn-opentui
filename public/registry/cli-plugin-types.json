@@ -6,7 +6,7 @@
   "description": "Type definitions for the CLI plugin framework supporting Ink v6.6.0+ and Pastel v4.0.0+.",
   "dependencies": [],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/opentui-types.json"
+    "https://opentui.canadian-ai.app/r/opentui-types.json"
   ],
   "files": [
     {

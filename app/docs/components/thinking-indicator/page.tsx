@@ -8,7 +8,7 @@ import { TerminalThinkingIndicator, TerminalDotMatrix, TerminalAsciiSpinner } fr
 import { TerminalThinkingMatrix } from "@/components/ui/terminal-thinking-matrix"
 import { CodeBlock } from "@/components/docs/code-block"
 
-const installationCode = `npx shadcn@latest add https://opentui.vercel.app/r/thinking-indicator.json`
+const installationCode = `npx shadcn@latest add https://opentui.canadian-ai.app/r/thinking-indicator.json`
 
 const importCode = `import {
   TerminalThinkingIndicator,

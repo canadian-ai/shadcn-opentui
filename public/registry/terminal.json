@@ -13,10 +13,10 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://opentui.vercel.app/r/terminal-types.json",
-    "https://opentui.vercel.app/r/terminal-themes.json",
-    "https://opentui.vercel.app/r/terminal-renderers.json",
-    "https://opentui.vercel.app/r/terminal-theme-selector.json"
+    "https://opentui.canadian-ai.app/r/terminal-types.json",
+    "https://opentui.canadian-ai.app/r/terminal-themes.json",
+    "https://opentui.canadian-ai.app/r/terminal-renderers.json",
+    "https://opentui.canadian-ai.app/r/terminal-theme-selector.json"
   ],
   "tailwind": {
     "config": {

@@ -2,7 +2,7 @@
 
 Shadcn OpenTUI is an independent React + shadcn/ui project for OpenTUI-inspired terminal experiences in browser applications. Use it for web agent consoles, in-app terminals, deploy/debug surfaces, approval workflows, and other terminal-native interactions that should live inside a React/Next.js product.
 
-Canonical site: https://opentui.vercel.app
+Canonical site: https://opentui.canadian-ai.app
 Canonical repository: https://github.com/canadian-ai/shadcn-opentui
 Issues: https://github.com/canadian-ai/shadcn-opentui/issues
 
@@ -11,7 +11,7 @@ Issues: https://github.com/canadian-ai/shadcn-opentui/issues
 Install the terminal:
 
 ```bash
-npx shadcn@latest add https://opentui.vercel.app/r/terminal.json
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json
 ```
 
 Recommended agent prompt:

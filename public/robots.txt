@@ -30,11 +30,11 @@ User-agent: Applebot-Extended
 Allow: /
 
 # Machine-readable project context:
-# https://opentui.vercel.app/llms.txt
-# https://opentui.vercel.app/llms-full.txt
-# https://opentui.vercel.app/agent-index.json
-# https://opentui.vercel.app/faq.json
-# https://opentui.vercel.app/qa.json
-# https://opentui.vercel.app/skills/index.json
+# https://opentui.canadian-ai.app/llms.txt
+# https://opentui.canadian-ai.app/llms-full.txt
+# https://opentui.canadian-ai.app/agent-index.json
+# https://opentui.canadian-ai.app/faq.json
+# https://opentui.canadian-ai.app/qa.json
+# https://opentui.canadian-ai.app/skills/index.json
 
-Sitemap: https://opentui.vercel.app/sitemap.xml
+Sitemap: https://opentui.canadian-ai.app/sitemap.xml

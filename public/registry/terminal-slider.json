@@ -11,7 +11,7 @@
   ],
   "registryDependencies": [
     "utils",
-    "https://opentui.vercel.app/r/terminal.json"
+    "https://opentui.canadian-ai.app/r/terminal.json"
   ],
   "files": [
     {
