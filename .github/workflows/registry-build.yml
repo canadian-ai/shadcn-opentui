@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - 'components/ui/terminal*.tsx'
+      - 'lib/opentui/plugins/cli/**'
       - 'scripts/build-registry.mjs'
       - 'scripts/check-registry-boundaries.mjs'
+      - 'scripts/check-registry-health.mjs'
   workflow_dispatch:
 
 permissions:
@@ -43,6 +45,9 @@ jobs:
       
       - name: Build registry
         run: bun run registry:build
+
+      - name: Check registry health
+        run: bun run registry:health
       
       - name: Commit and push changes
         run: |
