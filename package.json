@@ -32,8 +32,8 @@
     "test:ci": "bun vitest run --reporter=dot && bun scripts/verify-opentui.ts && bun vitest run --config vitest.integration.config.ts --reporter=dot"
   },
   "dependencies": {
-    "@opentui/core": "^0.1.90",
-    "@opentui/react": "^0.1.90",
+    "@opentui/core": "^0.9.15",
+    "@opentui/react": "^0.9.15",
     "@opentui/web-react": "workspace:*",
     "@opentui/web-renderer": "workspace:*",
     "@radix-ui/react-dialog": "latest",

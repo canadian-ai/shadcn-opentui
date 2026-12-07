@@ -27,6 +27,9 @@ export function OpenTUIRuntimeStatusCard() {
           <Badge variant="outline" className="border-emerald-500/20 text-emerald-300">
             Zig/WASM: {capability.browserRuntimeAvailable ? "ready" : "future research"}
           </Badge>
+          <Badge variant="outline" className="border-emerald-500/20 text-emerald-300">
+            Frame capture: {capability.frameCaptureAvailable ? `verified on ${capability.verifiedVersion}` : "not yet"}
+          </Badge>
         </div>
 
         <p>{capability.reason}</p>
@@ -35,10 +38,10 @@ export function OpenTUIRuntimeStatusCard() {
         <div className="rounded-lg border border-emerald-500/20 bg-black/40 p-3 font-mono text-xs text-emerald-200">
           <div className="mb-2 flex items-center gap-2 font-sans text-sm font-medium text-emerald-300">
             <PackageCheck className="h-4 w-4" />
-            Future runtime peer packages
+            OpenTUI runtime packages (Bun, server or CI)
           </div>
           <div>{capability.packages.join("\n")}</div>
-          <div className="mt-3 text-emerald-300/80">Only for runtime research: {getOpenTUIInstallCommand()}</div>
+          <div className="mt-3 text-emerald-300/80">For frame capture and runtime research: {getOpenTUIInstallCommand()}</div>
         </div>
       </CardContent>
     </Card>

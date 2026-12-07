@@ -34,11 +34,10 @@ import {
   CircleDot,
   Bot,
   CircleHelp,
-  Scale, Cable } from "lucide-react"
+  Scale, Cable, Gauge } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSearchParams } from "next/navigation"
-import { useState } from "react"
 import { SearchButton } from "@/components/search"
 import { BreadcrumbNav } from "@/components/docs/breadcrumb-nav"
 import { PageNav } from "@/components/docs/page-nav"
@@ -57,6 +56,7 @@ const navigation = [
       { title: "Quick Start", href: "/docs/quick-start", icon: Play },
       { title: "For AI Agents", href: "/docs/agents", icon: Bot },
       { title: "UI SDK", href: "/docs/ui-sdk", icon: Cable },
+      { title: "OpenTUI Frames", href: "/docs/opentui-frames", icon: Gauge },
     ],
   },
   {
@@ -100,19 +100,53 @@ const navigation = [
   },
 ]
 
+function DocsNav({ pathname, query }: { pathname: string; query: string }) {
+  const needle = query.toLowerCase()
+  return (
+    <>
+      {navigation.map((section) => (
+        <SidebarGroup key={section.title}>
+          <SidebarGroupLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+            {section.title}
+          </SidebarGroupLabel>
+          <SidebarMenu>
+            {section.items
+              .filter((item) => needle === "" || item.title.toLowerCase().includes(needle))
+              .map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton asChild isActive={pathname === item.href} className="w-full justify-start">
+                    <Link href={item.href} className="flex items-center gap-3">
+                      <item.icon className="h-4 w-4" />
+                      {item.title}
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      ))}
+    </>
+  )
+}
+
+// Reading ?query= opts the reader out of server rendering, so only the nav
+// reads it, inside its own Suspense boundary. The server sends the full nav
+// and the page; the filter applies once the client takes over.
+function DocsNavWithQuery({ pathname }: { pathname: string }) {
+  const query = useSearchParams()?.get("query") ?? ""
+  return <DocsNav pathname={pathname} query={query} />
+}
+
 export default function DocsLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const searchQuery = searchParams?.get("query") || ""
-  const [localSearchQuery] = useState(searchQuery)
 
   return (
     <SidebarProvider>
-      <Suspense fallback={<div>Loading...</div>}>
+      <>
         <Sidebar className="border-r">
           <SidebarHeader className="border-b px-6 py-4">
             <div className="flex items-center gap-2">
@@ -161,30 +195,9 @@ export default function DocsLayout({
             </div>
           </SidebarHeader>
           <SidebarContent className="px-4 py-4">
-            {navigation.map((section) => (
-              <SidebarGroup key={section.title}>
-                <SidebarGroupLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                  {section.title}
-                </SidebarGroupLabel>
-                <SidebarMenu>
-                  {section.items
-                    .filter(
-                      (item) =>
-                        localSearchQuery === "" || item.title.toLowerCase().includes(localSearchQuery.toLowerCase()),
-                    )
-                    .map((item) => (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton asChild isActive={pathname === item.href} className="w-full justify-start">
-                          <Link href={item.href} className="flex items-center gap-3">
-                            <item.icon className="h-4 w-4" />
-                            {item.title}
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            ))}
+            <Suspense fallback={<DocsNav pathname={pathname} query="" />}>
+              <DocsNavWithQuery pathname={pathname} />
+            </Suspense>
           </SidebarContent>
         </Sidebar>
         <SidebarInset>
@@ -223,7 +236,7 @@ export default function DocsLayout({
             </div>
           </main>
         </SidebarInset>
-      </Suspense>
+      </>
     </SidebarProvider>
   )
 }

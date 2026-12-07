@@ -39,6 +39,10 @@
     {
       "question": "Does Shadcn OpenTUI work with Vercel's UI SDK?",
       "answer": "Yes. Agent Terminal and TerminalSlider work with the UI SDK agent bridge (@ui-sdk/react 0.1.0-beta.24). An agent created with createAgent() can read the terminal's output, run and clear commands, and set sliders by label. Commands you mark with requiresApproval wait for the person. Install with npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json and see /docs/ui-sdk."
+    },
+    {
+      "question": "Can OpenTUI 0.9 run in the browser?",
+      "answer": "Not yet. @opentui/core 0.9.15 loads a native library per platform through Bun or Node 26.4+. Shadcn OpenTUI renders OpenTUI headlessly in Bun or CI, serializes the captured frame, and draws it with TerminalFrame as plain, accessible, server-rendered DOM. See /docs/opentui-frames."
     }
   ]
 }

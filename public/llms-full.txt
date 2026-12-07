@@ -39,6 +39,7 @@ Install Shadcn OpenTUI's terminal component from https://opentui.canadian-ai.app
 - Quick start: /docs/quick-start
 - Agent quickstart and templates: /docs/agents
 - UI SDK agent bridge: /docs/ui-sdk
+- Real OpenTUI frames: /docs/opentui-frames
 - Terminal component: /docs/components/terminal
 - Themes: /docs/themes
 - FAQ: /docs/faq
@@ -68,6 +69,16 @@ Shadcn OpenTUI works with Vercel's UI SDK (https://github.com/vercel-labs/ui), p
 - `registerTools(agent, { allow })` publishes snapshot, query and act as WebMCP site tools. Honour `step.confirm` in `allow`.
 
 Example: `await agent.act({ steps: [{ ref: "Deploy console", action: "run", args: ["status"] }] })`.
+
+## Real OpenTUI frames (OpenTUI 0.9)
+
+The project depends on @opentui/core and @opentui/react ^0.9.15. They still can't run in a browser: core loads a native Zig library per platform through Bun FFI (Bun 1.3.14+ requested) or Node 26.4+. `bun scripts/verify-opentui.ts` renders a real app headlessly, presses a key, captures the frame and checks it converts; CI runs it in `test:ci`.
+
+- `lib/opentui/captured-frame.ts` (registry item `opentui-captured-frame`): `serializeCapturedFrame(captureSpans())` makes JSON-safe frames. Colours decode OpenTUI's flags: 512 = terminal default, 256 = palette index in the low byte. `frameToRows(frame, palette)` merges same-style spans, swaps inverse colours safely, keeps hidden cells without ink, marks wide characters, drops trailing blanks, and gives each row a content key. `frameToText` matches `captureCharFrame()` without the trailing newline.
+- `components/ui/terminal-frame.tsx` (registry item `terminal-frame`): `<TerminalFrame frame label palette? />`. No hooks, so it renders on the server. Each row is one escaped HTML string, memoised by content key.
+- The headless renderer reports unstyled text as plain white and the background as black; `palette.rendererForeground` / `rendererBackground` map them back to the theme. Set them to null when the frame really means white or black.
+- Speed (200x60): convert 0.19 ms typical, 5.5 ms every cell styled; server render 0.90 ms typical, 14 ms for 12,000 styled spans.
+- Third-party browser ports exist (for example @gridland/web, which termcn's previews use), but they draw to a canvas, so text isn't selectable or readable by screen readers, and they lag OpenTUI releases.
 
 ## Choosing between Shadcn OpenTUI and termcn
 
