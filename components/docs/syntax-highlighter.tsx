@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { useId, useState, useSyncExternalStore } from "react"
 
 import { Highlight, type Language } from "prism-react-renderer"
 import { cn } from "@/lib/utils"
@@ -129,7 +130,26 @@ export function SyntaxHighlighter({
 
   const mappedLanguage = languageMap[language.toLowerCase()] || "tsx"
 
+  // The server already sent highlighted HTML. Re-tokenising every block while
+  // the page hydrates is the slowest part of loading a docs page, so the
+  // first client render adopts the server's markup as it is. Client-side
+  // navigation and later prop changes highlight normally.
+  // useId matches between the server and the client, so the block can find
+  // its own server HTML and hand React exactly the same markup back.
+  const blockId = useId()
+  const hydrating = useSyncExternalStore(subscribeNever, notHydrating, isHydrating)
+  const propsKey = `${mappedLanguage}|${showLineNumbers}|${startingLineNumber}|${highlightLines.join(",")}|${className ?? ""}|${code}`
+  const [adopted] = useState(() => {
+    if (typeof document === "undefined" || !hydrating) return null
+    const html = document.querySelector(`[data-code-highlight="${CSS.escape(blockId)}"]`)?.innerHTML
+    return html ? { html, propsKey } : null
+  })
+  if (adopted && adopted.propsKey === propsKey) {
+    return <div data-code-highlight={blockId} dangerouslySetInnerHTML={{ __html: adopted.html }} />
+  }
+
   return (
+    <div data-code-highlight={blockId}>
     <Highlight theme={terminalTheme} code={code.trim()} language={mappedLanguage}>
       {({ className: highlightClassName, style, tokens, getLineProps, getTokenProps }) => (
         <pre
@@ -169,8 +189,13 @@ export function SyntaxHighlighter({
         </pre>
       )}
     </Highlight>
+    </div>
   )
 }
+
+const subscribeNever = () => () => {}
+const notHydrating = () => false
+const isHydrating = () => true
 
 // Inline code component for single-line code snippets
 interface InlineCodeProps {
