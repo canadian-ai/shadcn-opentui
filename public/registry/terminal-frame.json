@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "terminal-frame",
+  "type": "registry:ui",
+  "title": "Terminal Frame",
+  "description": "Draws a frame captured from a real OpenTUI renderer as plain, accessible DOM text. Renders on the server with no terminal emulator in the browser.",
+  "dependencies": [
+    "tailwind-merge",
+    "clsx"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://opentui.canadian-ai.app/r/opentui-captured-frame.json"
+  ],
+  "files": [
+    {
+      "path": "components/ui/terminal-frame.tsx",
+      "content": "import * as React from \"react\"\nimport { cn } from \"@/lib/utils\"\nimport {\n  DEFAULT_FRAME_PALETTE,\n  FRAME_ATTRIBUTES,\n  frameToRows,\n  type FramePalette,\n  type FrameRow,\n  type FrameSegment,\n  type SerializedFrame,\n} from \"@/lib/opentui/captured-frame\"\n\ninterface TerminalFrameProps extends Omit<React.HTMLAttributes<HTMLPreElement>, \"children\"> {\n  /** A frame from `serializeCapturedFrame(captureSpans())`, rendered by real OpenTUI. */\n  frame: SerializedFrame\n  /** What the frame shows, for screen readers. */\n  label: string\n  /** Colours for the terminal's default and ANSI palette colours. */\n  palette?: FramePalette\n}\n\nconst HTML_ESCAPES: Record<string, string> = { \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" }\nconst escapeHtml = (value: string) => value.replace(/[&<>\"']/g, (character) => HTML_ESCAPES[character])\n\nfunction segmentStyle(segment: FrameSegment, foreground: string): string {\n  let style = \"\"\n  if (segment.color !== foreground) style += `color:${segment.color};`\n  if (segment.background !== \"transparent\") style += `background-color:${segment.background};`\n  if (segment.attributes & FRAME_ATTRIBUTES.BOLD) style += \"font-weight:700;\"\n  if (segment.attributes & FRAME_ATTRIBUTES.DIM) style += \"opacity:0.6;\"\n  if (segment.attributes & FRAME_ATTRIBUTES.ITALIC) style += \"font-style:italic;\"\n  const underline = segment.attributes & FRAME_ATTRIBUTES.UNDERLINE\n  const strike = segment.attributes & FRAME_ATTRIBUTES.STRIKETHROUGH\n  if (underline || strike) style += `text-decoration:${[underline ? \"underline\" : \"\", strike ? \"line-through\" : \"\"].join(\" \").trim()};`\n  // Wide characters (日, 🚀) cover two cells; a fixed width keeps the grid aligned in any font.\n  if (segment.wide) style += `display:inline-block;width:${segment.width}ch;overflow:hidden;vertical-align:top;`\n  return style\n}\n\n/** One row as HTML. Text and every style value are escaped. */\nfunction rowHtml(row: FrameRow, foreground: string) {\n  let html = \"\"\n  for (const segment of row.segments) {\n    const style = segmentStyle(segment, foreground)\n    const text = escapeHtml(segment.text)\n    html += style ? `<span style=\"${escapeHtml(style)}\">${text}</span>` : text\n  }\n  return html\n}\n\n// A frame can hold thousands of styled cells, so each row is one string of\n// HTML rather than a React element per span, and rows are compared by\n// content, so a new frame only rebuilds the rows that changed.\nconst Row = React.memo(\n  function Row({ row, foreground }: { row: FrameRow; foreground: string }) {\n    return <div className=\"min-h-[1lh] whitespace-pre\" dangerouslySetInnerHTML={{ __html: rowHtml(row, foreground) }} />\n  },\n  (previous, next) => previous.row.key === next.row.key && previous.foreground === next.foreground,\n)\n\n/**\n * Draws a frame captured from a real OpenTUI renderer as plain DOM: no\n * terminal emulator, no canvas, no runtime in the browser. It has no hooks,\n * so it renders on the server and ships no JavaScript of its own.\n */\nfunction TerminalFrame({ frame, label, palette = DEFAULT_FRAME_PALETTE, className, style, ...props }: TerminalFrameProps) {\n  const rows = frameToRows(frame, palette)\n  return (\n    <pre\n      aria-label={label}\n      className={cn(\"m-0 overflow-x-auto font-mono text-sm leading-snug\", className)}\n      style={{\n        color: palette.foreground,\n        backgroundColor: palette.background,\n        ...style,\n      }}\n      data-cols={frame.cols}\n      data-rows={frame.rows}\n      {...props}\n    >\n      {rows.map((row, index) => (\n        <Row key={index} row={row} foreground={palette.foreground} />\n      ))}\n    </pre>\n  )\n}\n\nexport { TerminalFrame }\nexport type { TerminalFrameProps }\n",
+      "type": "registry:ui"
+    }
+  ]
+}

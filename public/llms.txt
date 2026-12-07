@@ -28,10 +28,21 @@ npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json
 
 Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in your global stylesheet. Guide: /docs/ui-sdk
 
+## Real OpenTUI frames (OpenTUI 0.9)
+
+OpenTUI 0.9.15 still has no browser build (it loads a native library through Bun or Node 26.4+). Render your OpenTUI app headlessly in Bun or CI with `testRender` from `@opentui/react/test-utils`, serialize `captureSpans()` with `serializeCapturedFrame`, and draw it with TerminalFrame: plain, accessible DOM, server-rendered, no emulator or canvas.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json
+```
+
+Guide: /docs/opentui-frames
+
 ## Read next
 
 - Agent quickstart and templates: /docs/agents
 - UI SDK agent bridge: /docs/ui-sdk
+- Real OpenTUI frames: /docs/opentui-frames
 - Terminal component: /docs/components/terminal
 - Installation: /docs/installation
 - Quick start: /docs/quick-start

@@ -5,6 +5,8 @@
     "terminal-controls",
     "terminal-slider",
     "terminal-agent",
+    "terminal-frame",
+    "opentui-captured-frame",
     "thinking-indicator"
   ],
   "shared": [
@@ -28,5 +30,5 @@
     "cli-app-builder",
     "cli-plugin"
   ],
-  "generatedAt": "2026-12-07T03:09:56.361Z"
+  "generatedAt": "2026-12-07T04:09:34.822Z"
 }

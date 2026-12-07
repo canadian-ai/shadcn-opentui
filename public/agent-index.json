@@ -10,6 +10,7 @@
     "full_context": "/llms-full.txt",
     "agent_quickstart": "/docs/agents",
     "ui_sdk": "/docs/ui-sdk",
+    "opentui_frames": "/docs/opentui-frames",
     "terminal_docs": "/docs/components/terminal",
     "faq": "/docs/faq",
     "comparison": "/docs/compare-termcn",
@@ -45,5 +46,13 @@
       "clear"
     ],
     "docs": "/docs/ui-sdk"
+  },
+  "opentui_runtime": {
+    "verified_version": "0.9.15",
+    "browser_runtime": false,
+    "frame_capture": true,
+    "summary": "Render OpenTUI headlessly in Bun or CI, serialize captureSpans() and draw it with TerminalFrame as server-rendered DOM.",
+    "install": "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json",
+    "docs": "/docs/opentui-frames"
   }
 }

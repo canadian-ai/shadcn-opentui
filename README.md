@@ -161,6 +161,8 @@ Before making agent-oriented changes, also read [`AGENTS.md`](./AGENTS.md) and [
 
 The Zig/WASM code in `packages/web-core`, `packages/web-renderer`, and `packages/web-react` is kept for later browser-native runtime integration research. It is not required for the stable shadcn component or codegen workflow.
 
+The project tracks `@opentui/core` and `@opentui/react` ^0.9.15. They still can't run in a browser (a native library per platform), but `bun run test:opentui` renders a real OpenTUI app headlessly, presses a key and captures the styled frame. `TerminalFrame` (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json`) draws such frames as server-rendered DOM with no emulator. Guide: [opentui.canadian-ai.app/docs/opentui-frames](https://opentui.canadian-ai.app/docs/opentui-frames).
+
 ```bash
 bun run build:web-runtime
 bun run dev:web-runtime

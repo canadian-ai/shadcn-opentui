@@ -100,6 +100,26 @@ const COMPONENTS = [
     registryDependencies: ['terminal'],
   },
   {
+    name: 'terminal-frame',
+    type: 'registry:ui',
+    title: 'Terminal Frame',
+    description:
+      'Draws a frame captured from a real OpenTUI renderer as plain, accessible DOM text. Renders on the server with no terminal emulator in the browser.',
+    dependencies: ['tailwind-merge', 'clsx'],
+    registryDependencies: ['utils', 'opentui-captured-frame'],
+    files: ['components/ui/terminal-frame.tsx'],
+  },
+  {
+    name: 'opentui-captured-frame',
+    type: 'registry:lib',
+    title: 'OpenTUI Captured Frame',
+    description:
+      'Serializes captureSpans() frames from @opentui/core into JSON and converts them to styled rows: colours, palette indexes, attributes, wide characters.',
+    dependencies: [],
+    registryDependencies: [],
+    files: ['lib/opentui/captured-frame.ts'],
+  },
+  {
     name: 'thinking-indicator',
     type: 'registry:ui',
     title: 'Thinking Indicator',
