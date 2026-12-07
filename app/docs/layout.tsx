@@ -224,7 +224,7 @@ export default function DocsLayout({
             </div>
           </header>
           <main className="flex-1 overflow-auto">
-            <div className="container max-w-4xl mx-auto px-6 py-8">
+            <div className="docs-content container max-w-4xl mx-auto px-6 py-8">
               <BreadcrumbNav />
               {pathname === "/docs/components/terminal" && (
                 <div className="mb-8 mt-4">
