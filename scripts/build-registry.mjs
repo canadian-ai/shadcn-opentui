@@ -4,18 +4,24 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { REGISTRY_NAMESPACE, REGISTRY_URL } from './registry-config.mjs'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 const ROOT_DIR = join(__dirname, '..')
 
 // Registry configuration
+// The registry `name` is the namespace without its leading `@`: shadcn's
+// Registry Health setup check compares the two.
 const REGISTRY_CONFIG = {
-  name: '@shadcn-opentui',
+  name: REGISTRY_NAMESPACE.replace(/^@/, ''),
   description: 'Terminal components for shadcn/ui powered by OpenTUI',
-  homepage: 'https://opentui.dev',
+  homepage: 'https://opentui.vercel.app',
   repository: 'https://github.com/canadian-ai/shadcn-opentui',
 }
+
+const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
+const REGISTRY_ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 
 // Components to include in the registry
 const COMPONENTS = [
@@ -238,6 +244,20 @@ function readComponentFile(filePath) {
   return readFileSync(fullPath, 'utf-8')
 }
 
+const LOCAL_ITEM_NAMES = new Set([...COMPONENTS, ...PLUGINS].map((item) => item.name))
+
+// The shadcn CLI resolves a bare registry dependency (`terminal`) against
+// shadcn/ui itself, so a dependency on an item from this registry is written
+// as that item's URL. A URL resolves however the item is installed: by URL, or
+// by namespace (`@shadcn-opentui/terminal`), with or without the namespace in
+// the user's components.json. Anything else is left alone: a shadcn/ui item
+// such as `button`, a namespaced item, or a URL.
+function resolveRegistryDependency(dependency) {
+  return LOCAL_ITEM_NAMES.has(dependency)
+    ? REGISTRY_URL.replace('{name}', dependency)
+    : dependency
+}
+
 // Generate registry item for a component
 function generateRegistryItem(component) {
   const files = component.files
@@ -253,15 +273,26 @@ function generateRegistryItem(component) {
     .filter(Boolean)
 
   return {
+    $schema: REGISTRY_ITEM_SCHEMA,
     name: component.name,
     type: component.type,
     title: component.title,
     description: component.description,
     dependencies: component.dependencies,
-    registryDependencies: component.registryDependencies,
+    registryDependencies: (component.registryDependencies ?? []).map(resolveRegistryDependency),
     tailwind: component.tailwind,
     css: component.css,
     files,
+  }
+}
+
+// The registry index lists items without file contents: the CLI downloads each
+// item from its own `/r/<name>.json`, and the shadcn registry directory rejects
+// an index whose files carry `content`.
+function toIndexItem({ $schema, files, ...item }) {
+  return {
+    ...item,
+    files: files.map(({ content, ...file }) => file),
   }
 }
 
@@ -270,7 +301,7 @@ function generateRegistry() {
   const allItems = [...COMPONENTS, ...PLUGINS]
   
   const registry = {
-    $schema: 'https://ui.shadcn.com/schema/registry.json',
+    $schema: REGISTRY_SCHEMA,
     name: REGISTRY_CONFIG.name,
     description: REGISTRY_CONFIG.description,
     homepage: REGISTRY_CONFIG.homepage,
@@ -294,7 +325,15 @@ function build() {
   // Generate main registry
   const registry = generateRegistry()
 
-  // Write main registry file
+  // Write the registry index. `/r/registry.json` is the URL the shadcn CLI and
+  // shadcn's Registry Health monitor read (the `{name}` placeholder of the
+  // registry URL replaced with `registry`).
+  const registryIndex = { ...registry, items: registry.items.map(toIndexItem) }
+  const registryIndexPath = join(outputDir, 'registry.json')
+  writeFileSync(registryIndexPath, JSON.stringify(registryIndex, null, 2))
+  console.log(`Generated: ${registryIndexPath}`)
+
+  // Legacy index with inline file contents, kept for existing consumers.
   const registryPath = join(outputDir, 'index.json')
   writeFileSync(registryPath, JSON.stringify(registry, null, 2))
   console.log(`Generated: ${registryPath}`)

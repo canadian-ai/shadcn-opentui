@@ -1,4 +1,5 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-adapters",
   "type": "registry:lib",
   "title": "CLI Adapters",
@@ -7,10 +8,10 @@
     "ink@^6.6.0"
   ],
   "registryDependencies": [
-    "cli-base-adapter",
-    "cli-ink-adapter",
-    "cli-pastel-adapter",
-    "cli-version-negotiator"
+    "https://opentui.vercel.app/r/cli-base-adapter.json",
+    "https://opentui.vercel.app/r/cli-ink-adapter.json",
+    "https://opentui.vercel.app/r/cli-pastel-adapter.json",
+    "https://opentui.vercel.app/r/cli-version-negotiator.json"
   ],
   "files": [
     {

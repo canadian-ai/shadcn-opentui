@@ -8,7 +8,7 @@ import { CodePreview, codeExamples } from "@/components/docs/code-preview"
 import { CodeBlock } from "@/components/docs/code-block"
 import { Terminal } from "@/components/ui/terminal"
 
-const installationCode = `npx shadcn@latest add https://opentui.com/r/terminal.json`
+const installationCode = `npx shadcn@latest add https://opentui.vercel.app/r/terminal.json`
 
 const importCode = `import { Terminal } from "@/components/ui/terminal"
 import type { CommandHandler } from "@/lib/types"`

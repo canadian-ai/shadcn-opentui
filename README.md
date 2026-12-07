@@ -92,15 +92,23 @@ export default function App() {
 
 ## Registry
 
-You can also register the full registry in `components.json`:
+You can also register the full registry in `components.json` under the `@shadcn-opentui` namespace:
 
 ```json
 {
-  "registries": ["https://opentui.vercel.app/registry/index.json"]
+  "registries": {
+    "@shadcn-opentui": "https://opentui.vercel.app/r/{name}.json"
+  }
 }
 ```
 
-Then install supported registry items with the shadcn CLI.
+Then install registry items by name with the shadcn CLI:
+
+```bash
+npx shadcn@latest add @shadcn-opentui/terminal
+```
+
+The registry index is published at [`/r/registry.json`](https://opentui.vercel.app/r/registry.json). `bun run registry:health` runs the checks from shadcn's [Registry Health](https://ui.shadcn.com/docs/registry/health) monitor against the built registry: the index, every item, and a `shadcn add --dry-run` of every item.
 
 ## Why Hunk matters
 

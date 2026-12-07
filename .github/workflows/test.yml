@@ -32,3 +32,9 @@ jobs:
         run: bun run grammar:generate
 
       - run: bun vitest run
+
+      - name: Check registry health
+        run: |
+          bun run registry:check-boundaries
+          bun run registry:build
+          bun run registry:health

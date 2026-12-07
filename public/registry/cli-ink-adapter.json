@@ -1,4 +1,5 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-ink-adapter",
   "type": "registry:lib",
   "title": "Ink v6 Adapter",
@@ -7,9 +8,9 @@
     "ink@^6.6.0"
   ],
   "registryDependencies": [
-    "cli-plugin-types",
-    "cli-base-adapter",
-    "cli-version-negotiator"
+    "https://opentui.vercel.app/r/cli-plugin-types.json",
+    "https://opentui.vercel.app/r/cli-base-adapter.json",
+    "https://opentui.vercel.app/r/cli-version-negotiator.json"
   ],
   "files": [
     {

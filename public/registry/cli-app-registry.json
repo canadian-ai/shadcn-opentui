@@ -1,11 +1,12 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-app-registry",
   "type": "registry:lib",
   "title": "CLI App Registry",
   "description": "Registry for managing CLI application registration and lookup.",
   "dependencies": [],
   "registryDependencies": [
-    "cli-plugin-types"
+    "https://opentui.vercel.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

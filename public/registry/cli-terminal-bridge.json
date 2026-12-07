@@ -1,11 +1,12 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-terminal-bridge",
   "type": "registry:lib",
   "title": "CLI Terminal Bridge",
   "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
   "dependencies": [],
   "registryDependencies": [
-    "cli-plugin-types"
+    "https://opentui.vercel.app/r/cli-plugin-types.json"
   ],
   "files": [
     {

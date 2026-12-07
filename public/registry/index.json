@@ -1,11 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "@shadcn-opentui",
+  "name": "shadcn-opentui",
   "description": "Terminal components for shadcn/ui powered by OpenTUI",
-  "homepage": "https://opentui.dev",
+  "homepage": "https://opentui.vercel.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
   "items": [
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "terminal",
       "type": "registry:ui",
       "title": "Terminal",
@@ -67,6 +68,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "terminal-controls",
       "type": "registry:ui",
       "title": "Terminal Controls",
@@ -77,7 +79,7 @@
         "clsx"
       ],
       "registryDependencies": [
-        "terminal"
+        "https://opentui.vercel.app/r/terminal.json"
       ],
       "files": [
         {
@@ -88,6 +90,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "terminal-slider",
       "type": "registry:ui",
       "title": "Terminal Slider",
@@ -98,7 +101,7 @@
         "clsx"
       ],
       "registryDependencies": [
-        "terminal"
+        "https://opentui.vercel.app/r/terminal.json"
       ],
       "files": [
         {
@@ -109,6 +112,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "thinking-indicator",
       "type": "registry:ui",
       "title": "Thinking Indicator",
@@ -119,7 +123,7 @@
         "clsx"
       ],
       "registryDependencies": [
-        "terminal"
+        "https://opentui.vercel.app/r/terminal.json"
       ],
       "tailwind": {
         "config": {
@@ -173,6 +177,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-plugin-types",
       "type": "registry:lib",
       "title": "CLI Plugin Types",
@@ -188,13 +193,14 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-terminal-bridge",
       "type": "registry:lib",
       "title": "CLI Terminal Bridge",
       "description": "Bridge between CLI apps and OpenTUI terminal I/O.",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types"
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -205,13 +211,14 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-version-negotiator",
       "type": "registry:lib",
       "title": "CLI Version Negotiator",
       "description": "Semver-based version compatibility and feature negotiation for CLI plugins.",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types"
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -222,14 +229,15 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-base-adapter",
       "type": "registry:lib",
       "title": "CLI Base Adapter",
       "description": "Abstract base class for CLI library adapters.",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types",
-        "cli-version-negotiator"
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -240,6 +248,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-ink-adapter",
       "type": "registry:lib",
       "title": "Ink v6 Adapter",
@@ -248,9 +257,9 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "cli-plugin-types",
-        "cli-base-adapter",
-        "cli-version-negotiator"
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -261,15 +270,16 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-pastel-adapter",
       "type": "registry:lib",
       "title": "Pastel v4 Adapter",
       "description": "Adapter for Pastel v4.0.0+ CLI components (future implementation).",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types",
-        "cli-base-adapter",
-        "cli-version-negotiator"
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -280,6 +290,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-adapters",
       "type": "registry:lib",
       "title": "CLI Adapters",
@@ -288,10 +299,10 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "cli-base-adapter",
-        "cli-ink-adapter",
-        "cli-pastel-adapter",
-        "cli-version-negotiator"
+        "https://opentui.vercel.app/r/cli-base-adapter.json",
+        "https://opentui.vercel.app/r/cli-ink-adapter.json",
+        "https://opentui.vercel.app/r/cli-pastel-adapter.json",
+        "https://opentui.vercel.app/r/cli-version-negotiator.json"
       ],
       "files": [
         {
@@ -302,13 +313,14 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-app-registry",
       "type": "registry:lib",
       "title": "CLI App Registry",
       "description": "Registry for managing CLI application registration and lookup.",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types"
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -319,6 +331,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-plugin-host",
       "type": "registry:lib",
       "title": "CLI Plugin Host",
@@ -327,10 +340,10 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "cli-plugin-types",
-        "cli-app-registry",
-        "cli-terminal-bridge",
-        "cli-ink-adapter"
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-app-registry.json",
+        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
+        "https://opentui.vercel.app/r/cli-ink-adapter.json"
       ],
       "files": [
         {
@@ -341,13 +354,14 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-app-builder",
       "type": "registry:lib",
       "title": "CLI App Builder",
       "description": "Fluent API for creating CLI applications with type-safe configuration.",
       "dependencies": [],
       "registryDependencies": [
-        "cli-plugin-types"
+        "https://opentui.vercel.app/r/cli-plugin-types.json"
       ],
       "files": [
         {
@@ -358,6 +372,7 @@
       ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "cli-plugin",
       "type": "registry:lib",
       "title": "CLI Plugin Framework",
@@ -366,12 +381,12 @@
         "ink@^6.6.0"
       ],
       "registryDependencies": [
-        "cli-plugin-types",
-        "cli-terminal-bridge",
-        "cli-adapters",
-        "cli-app-registry",
-        "cli-plugin-host",
-        "cli-app-builder"
+        "https://opentui.vercel.app/r/cli-plugin-types.json",
+        "https://opentui.vercel.app/r/cli-terminal-bridge.json",
+        "https://opentui.vercel.app/r/cli-adapters.json",
+        "https://opentui.vercel.app/r/cli-app-registry.json",
+        "https://opentui.vercel.app/r/cli-plugin-host.json",
+        "https://opentui.vercel.app/r/cli-app-builder.json"
       ],
       "files": [
         {

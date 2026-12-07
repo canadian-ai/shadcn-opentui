@@ -1,4 +1,5 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-plugin-host",
   "type": "registry:lib",
   "title": "CLI Plugin Host",
@@ -7,10 +8,10 @@
     "ink@^6.6.0"
   ],
   "registryDependencies": [
-    "cli-plugin-types",
-    "cli-app-registry",
-    "cli-terminal-bridge",
-    "cli-ink-adapter"
+    "https://opentui.vercel.app/r/cli-plugin-types.json",
+    "https://opentui.vercel.app/r/cli-app-registry.json",
+    "https://opentui.vercel.app/r/cli-terminal-bridge.json",
+    "https://opentui.vercel.app/r/cli-ink-adapter.json"
   ],
   "files": [
     {

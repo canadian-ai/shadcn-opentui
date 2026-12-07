@@ -1,12 +1,13 @@
 {
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "cli-base-adapter",
   "type": "registry:lib",
   "title": "CLI Base Adapter",
   "description": "Abstract base class for CLI library adapters.",
   "dependencies": [],
   "registryDependencies": [
-    "cli-plugin-types",
-    "cli-version-negotiator"
+    "https://opentui.vercel.app/r/cli-plugin-types.json",
+    "https://opentui.vercel.app/r/cli-version-negotiator.json"
   ],
   "files": [
     {
