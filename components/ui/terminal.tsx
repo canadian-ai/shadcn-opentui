@@ -1407,5 +1407,4 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
 Terminal.displayName = "Terminal"
 
 export { Terminal }
-export type { TerminalController, TerminalLine, TerminalProps }
-export type { TerminalProps, TerminalLine, TerminalCommand, OpenTUIContext }
+export type { TerminalController, TerminalProps, TerminalLine, TerminalCommand, OpenTUIContext }

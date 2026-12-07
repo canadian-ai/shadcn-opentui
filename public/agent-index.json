@@ -9,6 +9,7 @@
     "short_context": "/llms.txt",
     "full_context": "/llms-full.txt",
     "agent_quickstart": "/docs/agents",
+    "ui_sdk": "/docs/ui-sdk",
     "terminal_docs": "/docs/components/terminal",
     "faq": "/docs/faq",
     "comparison": "/docs/compare-termcn",
@@ -30,5 +31,19 @@
     "Use explicit approval before destructive or expensive operations.",
     "Run tests and type checks in the target project."
   ],
-  "updated": "2026-09-07"
+  "updated": "2026-12-06",
+  "ui_sdk": {
+    "summary": "Agent Terminal and TerminalSlider work with Vercel's UI SDK agent bridge, so an agent in the browser can read terminal output, run commands (risky ones wait for the person) and set sliders.",
+    "packages": [
+      "@ui-sdk/core@0.1.0-beta.24",
+      "@ui-sdk/react@0.1.0-beta.24"
+    ],
+    "install": "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json",
+    "css": "@import \"@ui-sdk/core/layer.css\"; above @import \"tailwindcss\";",
+    "terminal_actions": [
+      "run",
+      "clear"
+    ],
+    "docs": "/docs/ui-sdk"
+  }
 }

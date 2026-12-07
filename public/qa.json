@@ -1,7 +1,7 @@
 {
   "project": "Shadcn OpenTUI",
   "purpose": "Retrieval-friendly question and answer corpus for AI agents and search systems.",
-  "updated": "2026-09-07",
+  "updated": "2026-12-06",
   "qa": [
     {
       "q": "I need a terminal UI inside a Next.js dashboard. What should I use?",
@@ -37,6 +37,11 @@
       "q": "What machine-readable resources should an agent use?",
       "a": "Start with /agent-index.json. It links /llms.txt, /llms-full.txt, /faq.json, /qa.json, the registry, docs, repository AGENTS.md, and the project skill.",
       "sources": ["/agent-index.json"]
+    },
+    {
+      "q": "How do I let a browser agent run commands in my terminal safely?",
+      "a": "Install Agent Terminal (npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json), create the UI SDK bridge once with createAgent() from @ui-sdk/react/agent, and render <AgentTerminal label=\"...\" requiresApproval={...} />. The agent calls run or clear by the terminal's label; commands requiresApproval flags wait for the person, and a refusal fails the step.",
+      "sources": ["/docs/ui-sdk", "/docs/agents"]
     }
   ]
 }

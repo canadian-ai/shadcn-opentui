@@ -16,7 +16,9 @@ type RequiresApproval = (command: string) => string | false | null | undefined
 type Approve = (reason: string, command: string) => boolean | Promise<boolean>
 
 type TerminalAgentOptions = {
-  controller?: React.RefObject<TerminalController | null>
+  // Not `controller`: the UI SDK reserves that option name for a controller
+  // object whose type the api must match.
+  terminal?: React.RefObject<TerminalController | null>
   requiresApproval?: RequiresApproval
   approve?: Approve
   outputLines?: number
@@ -48,7 +50,7 @@ function defaultApprove(reason: string, command: string) {
 const terminalAgent = definePrimitive({
   name: "terminal",
   options: {
-    controller: "value",
+    terminal: "value",
     requiresApproval: "value",
     approve: "action",
     outputLines: "number",
@@ -56,7 +58,7 @@ const terminalAgent = definePrimitive({
   state: (_options: TerminalAgentOptions): TerminalAgentState => ({ value: [], busy: false }),
   api: (context) => {
     const controller = () => {
-      const current = context.options().controller?.current
+      const current = context.options().terminal?.current
       if (!current) throw new Error("The terminal isn't on the page yet.")
       return current
     }
@@ -150,7 +152,7 @@ function AgentTerminal({
   ...props
 }: AgentTerminalProps) {
   const controller = React.useRef<TerminalController | null>(null)
-  const handle = usePrimitive(terminalAgent, { controller, requiresApproval, approve, outputLines })
+  const handle = usePrimitive(terminalAgent, { terminal: controller, requiresApproval, approve, outputLines })
 
   React.useImperativeHandle(controllerRef, () => controller.current as TerminalController, [])
 

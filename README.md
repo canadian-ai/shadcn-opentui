@@ -91,6 +91,31 @@ export default function App() {
 }
 ```
 
+## Let agents use the terminal (UI SDK)
+
+Agent Terminal works with [Vercel's UI SDK](https://github.com/vercel-labs/ui) agent bridge, so an agent in the browser can read the terminal's output, run commands and clear it. Commands you flag with `requiresApproval` wait for the person. TerminalSlider is built on the UI SDK Slider, so an agent can set it by its label.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json
+```
+
+```tsx
+import { createAgent } from "@ui-sdk/react/agent"
+import { AgentTerminal } from "@/components/ui/terminal-agent"
+
+const agent = createAgent() // once, on the client
+
+<AgentTerminal
+  label="Deploy console"
+  commands={commands}
+  requiresApproval={(command) => (command.startsWith("deploy") ? "Changes production" : false)}
+/>
+
+await agent.act({ steps: [{ ref: "Deploy console", action: "run", args: ["status"] }] })
+```
+
+Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in your global stylesheet. The UI SDK is in beta; the registry pins 0.1.0-beta.24. Guide: [opentui.canadian-ai.app/docs/ui-sdk](https://opentui.canadian-ai.app/docs/ui-sdk).
+
 ## Registry
 
 You can also register the full registry in `components.json` under the `@shadcn-opentui` namespace:

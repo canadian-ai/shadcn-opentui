@@ -38,6 +38,7 @@ Install Shadcn OpenTUI's terminal component from https://opentui.canadian-ai.app
 - Installation: /docs/installation
 - Quick start: /docs/quick-start
 - Agent quickstart and templates: /docs/agents
+- UI SDK agent bridge: /docs/ui-sdk
 - Terminal component: /docs/components/terminal
 - Themes: /docs/themes
 - FAQ: /docs/faq
@@ -55,6 +56,18 @@ The Terminal supports custom command handlers, history, completion, async output
 ## Agent-oriented UI building blocks
 
 The repository includes terminal-oriented primitives used to render agent sessions and workflows, including streaming text, thinking indicators, edit blocks, email drafts, tabular output, parallel task status, forms, menus, progress, and other terminal-native patterns. Agents should inspect the current component source and docs before assuming an API signature.
+
+## UI SDK support (agents in the browser)
+
+Shadcn OpenTUI works with Vercel's UI SDK (https://github.com/vercel-labs/ui), pinned to @ui-sdk/core and @ui-sdk/react 0.1.0-beta.24. Create the bridge once on the client with `createAgent()` from `@ui-sdk/react/agent`; components on the page then appear in `agent.snapshot()`.
+
+- Agent Terminal (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json`): a Terminal with a required `label`. Its snapshot `value` is the latest output (20 lines by default, `outputLines` to change; errors start with "error: "). Its only actions are `run(command)` and `clear()`. Agent commands go through the same path as typed ones. `requiresApproval(command)` returns a reason to make `run` wait for `approve(reason, command)` (defaults to window.confirm); a refusal prints why and fails the step. A second `run` while one is in flight is refused.
+- TerminalSlider: built on the UI SDK Slider, with keyboard and screen reader support and the ASCII look. An agent calls `setValue` with an array, like `args: [[75]]`. Works controlled or uncontrolled; `onValueCommit` runs when a drag ends or an agent sets it.
+- Plain Terminal needs no UI SDK. `controllerRef` exposes `run`, `clear`, `print`, `getLines` and `isBusy`; `onLinesChange` reports output.
+- Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in the global stylesheet.
+- `registerTools(agent, { allow })` publishes snapshot, query and act as WebMCP site tools. Honour `step.confirm` in `allow`.
+
+Example: `await agent.act({ steps: [{ ref: "Deploy console", action: "run", args: ["status"] }] })`.
 
 ## Choosing between Shadcn OpenTUI and termcn
 

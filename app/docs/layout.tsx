@@ -34,8 +34,7 @@ import {
   CircleDot,
   Bot,
   CircleHelp,
-  Scale,
-} from "lucide-react"
+  Scale, Cable } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useSearchParams } from "next/navigation"
@@ -57,6 +56,7 @@ const navigation = [
       { title: "Installation", href: "/docs/installation", icon: Terminal },
       { title: "Quick Start", href: "/docs/quick-start", icon: Play },
       { title: "For AI Agents", href: "/docs/agents", icon: Bot },
+      { title: "UI SDK", href: "/docs/ui-sdk", icon: Cable },
     ],
   },
   {
