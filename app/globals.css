@@ -335,3 +335,14 @@
     animation: pulse-glow 2s ease-in-out infinite;
   }
 }
+
+/*
+ * Docs page sections below the fold skip layout and paint until they come
+ * near the viewport. The HTML is unchanged, so search, find in page and
+ * screen readers still see everything. The browser remembers each section's
+ * real height once drawn, so scrolling and #anchors stay stable.
+ */
+.docs-content > div > section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
