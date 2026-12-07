@@ -143,7 +143,7 @@ export default function DocsPage() {
           <div className="bg-muted rounded-lg p-4">
             <code className="text-sm">
               {`# Install the terminal component
-npx shadcn@latest add https://opentui.vercel.app/api/registry/terminal`}
+npx shadcn@latest add https://opentui.vercel.app/r/terminal.json`}
             </code>
           </div>
           <div className="bg-muted rounded-lg p-4">

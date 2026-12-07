@@ -79,9 +79,9 @@ export default function QuickStartPage() {
               <strong>Prerequisites:</strong> Add the Shadcn OpenTUI registry to your components.json:
             </p>
             <code className="text-xs block mt-2">
-{`"registries": [
-  "https://opentui.vercel.app/registry/index.json"
-]`}
+{`"registries": {
+  "@shadcn-opentui": "https://opentui.vercel.app/r/{name}.json"
+}`}
             </code>
           </div>
        </div>
