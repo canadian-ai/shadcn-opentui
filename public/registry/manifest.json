@@ -6,6 +6,14 @@
     "terminal-slider",
     "thinking-indicator"
   ],
+  "shared": [
+    "terminal-types",
+    "terminal-themes",
+    "terminal-renderers",
+    "terminal-theme-selector",
+    "opentui-types",
+    "opentui-plugin-types"
+  ],
   "plugins": [
     "cli-plugin-types",
     "cli-terminal-bridge",
@@ -19,5 +27,5 @@
     "cli-app-builder",
     "cli-plugin"
   ],
-  "generatedAt": "2026-12-07T02:32:36.624Z"
+  "generatedAt": "2026-12-07T02:39:51.165Z"
 }

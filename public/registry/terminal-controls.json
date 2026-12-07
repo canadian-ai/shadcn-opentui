@@ -10,7 +10,10 @@
     "clsx"
   ],
   "registryDependencies": [
-    "https://opentui.vercel.app/r/terminal.json"
+    "utils",
+    "button",
+    "https://opentui.vercel.app/r/terminal.json",
+    "https://opentui.vercel.app/r/terminal-slider.json"
   ],
   "files": [
     {

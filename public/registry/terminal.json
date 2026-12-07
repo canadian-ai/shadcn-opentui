@@ -11,7 +11,13 @@
     "tailwindcss-animate",
     "tailwindcss"
   ],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "utils",
+    "https://opentui.vercel.app/r/terminal-types.json",
+    "https://opentui.vercel.app/r/terminal-themes.json",
+    "https://opentui.vercel.app/r/terminal-renderers.json",
+    "https://opentui.vercel.app/r/terminal-theme-selector.json"
+  ],
   "tailwind": {
     "config": {
       "theme": {
