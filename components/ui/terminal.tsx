@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useCallback, useContext, createContext, useEffect, useLayoutEffect, useMemo } from "react"
+import { Input } from "@ui-sdk/react/input"
 import { cn } from "@/lib/utils"
 import type { CommandHandler } from "@/lib/types" // Declare or import CommandHandler
 import { useOptionalTerminalTheme, getThemeCSS, prebuiltThemes, type ThemeConfig } from "@/lib/opentui/themes"
@@ -456,10 +457,12 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
     const [commandHistory, setCommandHistory] = useState<string[]>([])
     const [historyIndex, setHistoryIndex] = useState(-1)
     const [cursorPosition, setCursorPosition] = useState(0)
+    const [inputFocused, setInputFocused] = useState(false)
     const [userScrolledUp, setUserScrolledUp] = useState(false)
     const [activeCompletionIndex, setActiveCompletionIndex] = useState(0)
 
     const inputRef = useRef<HTMLInputElement>(null)
+    const inputOverlayRef = useRef<HTMLDivElement>(null)
     const terminalRef = useRef<HTMLDivElement>(null)
     const lineIdCounter = useRef(0)
     const scrollAnimationRef = useRef<number | null>(null)
@@ -654,12 +657,53 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       [currentInput, leadingWhitespaceLength],
     )
 
+    const showCursor = !isProcessing && !themeSelectorOpen
+
+    // A long command scrolls the input sideways. Keep the drawn text and cursor
+    // scrolled the same amount so they stay on top of the real characters.
+    const syncInputOverlay = useCallback(() => {
+      const input = inputRef.current
+      const overlay = inputOverlayRef.current
+      if (!input || !overlay) return
+      setCursorPosition(input.selectionStart ?? input.value.length)
+      overlay.scrollLeft = input.scrollLeft
+    }, [])
+
+    useLayoutEffect(() => {
+      const input = inputRef.current
+      const overlay = inputOverlayRef.current
+      if (input && overlay) overlay.scrollLeft = input.scrollLeft
+    }, [currentInput, cursorPosition])
+
+    // Arrow keys, Home/End, shift-selection and mouse drags all move the caret.
+    useEffect(() => {
+      if (!inputFocused) return
+      const onSelectionChange = () => {
+        if (document.activeElement === inputRef.current) syncInputOverlay()
+      }
+      document.addEventListener("selectionchange", onSelectionChange)
+      return () => document.removeEventListener("selectionchange", onSelectionChange)
+    }, [inputFocused, syncInputOverlay])
+
+    // The block cursor is drawn inside the highlighted text, over the character
+    // it sits on, so it lines up with the real glyph widths of whatever font,
+    // size, wide character or emoji is in use.
     const renderHighlightedInput = useCallback(() => {
-      if (!currentInput) {
-        return <span className="text-terminal-primary/40">{currentPlaceholder}</span>
+      const cursorProps = {
+        "data-terminal-cursor": "",
+        "data-idle": inputFocused ? undefined : "",
+        className: "terminal-cursor",
       }
 
-      const leadingWhitespace = currentInput.slice(0, leadingWhitespaceLength)
+      if (!currentInput) {
+        return (
+          <>
+            {showCursor && <span {...cursorProps}>{" "}</span>}
+            <span className="text-terminal-primary/40">{currentPlaceholder}</span>
+          </>
+        )
+      }
+
       const hasExactCommandMatch = commandMap.has(commandPart)
       const hasPartialCommandMatch = commandNames.some((name) => name.startsWith(commandPart))
 
@@ -669,14 +713,64 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
           ? "text-terminal-warning"
           : "text-terminal-error"
 
-      return (
-        <>
-          <span className="text-transparent">{leadingWhitespace}</span>
-          <span className={commandClass}>{commandPart}</span>
-          <span className="text-terminal-info">{argsPart}</span>
-        </>
-      )
-    }, [argsPart, commandMap, commandNames, commandPart, currentInput, currentPlaceholder, leadingWhitespaceLength])
+      const commandEnd = leadingWhitespaceLength + commandPart.length
+      const pieces: Array<{ text: string; className: string }> = [
+        { text: currentInput.slice(0, leadingWhitespaceLength), className: "text-transparent" },
+        { text: currentInput.slice(leadingWhitespaceLength, commandEnd), className: commandClass },
+        { text: currentInput.slice(commandEnd), className: "text-terminal-info" },
+      ]
+
+      // selectionStart counts UTF-16 units, like String.slice. Keep a whole
+      // code point under the cursor so emoji and surrogate pairs aren't split.
+      const cursor = Math.min(Math.max(cursorPosition, 0), currentInput.length)
+      const out: React.ReactNode[] = []
+      let offset = 0
+      let cursorDrawn = !showCursor
+      pieces.forEach((piece, index) => {
+        const start = offset
+        const end = offset + piece.text.length
+        offset = end
+        if (!piece.text) return
+        if (cursorDrawn || cursor < start || cursor >= end) {
+          out.push(
+            <span key={index} className={piece.className}>
+              {piece.text}
+            </span>,
+          )
+          return
+        }
+        const local = cursor - start
+        const under = String.fromCodePoint(piece.text.codePointAt(local) ?? 32)
+        out.push(
+          <span key={index} className={piece.className}>
+            {piece.text.slice(0, local)}
+            <span {...cursorProps}>
+              {under === " " ? " " : under}
+            </span>
+            {piece.text.slice(local + under.length)}
+          </span>,
+        )
+        cursorDrawn = true
+      })
+      if (!cursorDrawn) {
+        out.push(
+          <span key="cursor" {...cursorProps}>
+            {" "}
+          </span>,
+        )
+      }
+      return out
+    }, [
+      commandMap,
+      commandNames,
+      commandPart,
+      currentInput,
+      currentPlaceholder,
+      cursorPosition,
+      inputFocused,
+      leadingWhitespaceLength,
+      showCursor,
+    ])
 
     useEffect(() => {
       setActiveCompletionIndex(0)
@@ -1303,41 +1397,35 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
               <span className="text-terminal-primary mr-2 font-bold shrink-0">{prompt}</span>
               <div className="relative min-w-0 flex-1">
                 <div
+                  ref={inputOverlayRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words font-mono text-sm sm:text-base"
+                  className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre font-mono text-sm sm:text-base"
                 >
                   {renderHighlightedInput()}
                 </div>
-                <input
+                <Input
                   ref={inputRef}
                   type="text"
                   value={currentInput}
-                  onChange={(e) => {
-                    setCurrentInput(e.target.value)
-                    setCursorPosition(e.target.selectionStart || 0)
+                  onValueChange={(value) => {
+                    setCurrentInput(value)
+                    const input = inputRef.current
+                    setCursorPosition(input && input.value === value ? (input.selectionStart ?? value.length) : value.length)
                   }}
                   onKeyDown={handleKeyDown}
-                  onSelect={() => {
-                    if (inputRef.current) {
-                      setCursorPosition(inputRef.current.selectionStart || 0)
-                    }
-                  }}
-                  onClick={() => {
-                    if (inputRef.current) {
-                      setCursorPosition(inputRef.current.selectionStart || 0)
-                    }
-                  }}
+                  onKeyUp={syncInputOverlay}
+                  onClick={syncInputOverlay}
+                  onScroll={syncInputOverlay}
+                  onFocus={() => setInputFocused(true)}
+                  onBlur={() => setInputFocused(false)}
                   disabled={isProcessing || themeSelectorOpen}
-                  className="w-full bg-transparent border-none font-mono text-sm text-transparent caret-transparent outline-none sm:text-base"
+                  className="w-full bg-transparent border-none font-mono text-sm text-transparent caret-transparent outline-none placeholder:text-transparent sm:text-base"
+                  aria-label="Terminal command"
                   autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
                   spellCheck={false}
                   placeholder={currentPlaceholder}
-                />
-                <div
-                  className="absolute top-0 w-2 h-5 bg-terminal-cursor pointer-events-none animate-terminal-blink"
-                  style={{
-                    left: `${cursorPosition * 0.6}em`,
-                  }}
                 />
 
                 {completionSuggestions.length > 0 && (

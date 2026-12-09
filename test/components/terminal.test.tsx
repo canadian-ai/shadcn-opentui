@@ -531,3 +531,63 @@ describe('Terminal', () => {
     expect(container).toBeInTheDocument()
   })
 })
+
+describe('Terminal cursor', () => {
+  const cursorOf = (container: HTMLElement) => container.querySelector('[data-terminal-cursor]') as HTMLElement | null
+
+  it('draws the cursor after the last character it typed', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Terminal />)
+    const input = screen.getByPlaceholderText('Type a command...')
+
+    await user.click(input)
+    await user.type(input, 'asd sdsad')
+
+    const cursor = cursorOf(container)!
+    expect(cursor).not.toBeNull()
+    expect(cursor.parentElement?.textContent).toBe('asd sdsad ')
+    // No absolutely positioned cursor guessing character widths.
+    expect(container.querySelector('[style*="em"].bg-terminal-cursor')).toBeNull()
+  })
+
+  it('sits on the character the caret is in front of after moving left', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Terminal />)
+    const input = screen.getByPlaceholderText('Type a command...') as HTMLInputElement
+
+    await user.click(input)
+    await user.type(input, 'asd sdsad')
+    await user.keyboard('{ArrowLeft}{ArrowLeft}')
+
+    await waitFor(() => expect(input.selectionStart).toBe(7))
+    await waitFor(() => expect(cursorOf(container)?.textContent).toBe('a'))
+    const overlay = cursorOf(container)!.closest('[aria-hidden="true"]')!
+    expect(overlay.textContent).toBe('asd sdsad')
+  })
+
+  it('keeps an emoji whole under the cursor', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Terminal />)
+    const input = screen.getByPlaceholderText('Type a command...') as HTMLInputElement
+
+    await user.click(input)
+    await user.type(input, 'echo 🚀')
+    input.setSelectionRange(5, 5)
+    document.dispatchEvent(new Event('selectionchange'))
+
+    await waitFor(() => expect(cursorOf(container)?.textContent).toBe('🚀'))
+  })
+
+  it('shows a hollow cursor while the terminal is not focused', async () => {
+    const user = userEvent.setup()
+    const { container } = render(<Terminal />)
+    const input = screen.getByPlaceholderText('Type a command...')
+
+    await user.click(input)
+    expect(cursorOf(container)).not.toHaveAttribute('data-idle')
+    input.blur()
+    await waitFor(() => expect(cursorOf(container)).toHaveAttribute('data-idle'))
+    await user.click(input)
+    expect(cursorOf(container)).not.toHaveAttribute('data-idle')
+  })
+})
