@@ -373,7 +373,8 @@
 
 @keyframes terminal-stream-word-in {
   from {
-    opacity: 0;
+    /* Readable as soon as the cursor passes it. */
+    opacity: 0.35;
   }
 }
 
