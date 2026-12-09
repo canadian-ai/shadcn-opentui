@@ -364,8 +364,22 @@
   }
 }
 
+/* A word an agent just streamed in. Only the newest few words animate. */
+.terminal-stream-word {
+  animation-name: terminal-stream-word-in;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+@keyframes terminal-stream-word-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .terminal-cursor {
+  .terminal-cursor,
+  .terminal-stream-word {
     animation: none;
   }
 }

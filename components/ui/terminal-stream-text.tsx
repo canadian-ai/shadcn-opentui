@@ -5,13 +5,49 @@ import { cn } from "@/lib/utils"
 
 interface TerminalStreamTextProps {
   children: string
+  /** "type" shows each word at once; "fade" fades each new word in. */
   mode?: "type" | "fade"
+  /** 1–100. Higher is faster: 85 shows about 12 words a second. */
   speed?: number
+  /** Set to false to pause; it resumes where it stopped. */
   enabled?: boolean
   onComplete?: () => void
   className?: string
 }
 
+const FADE_MS = 160
+
+/** Words with the whitespace after them, so each step shows one whole word. */
+function tokenize(text: string) {
+  return text.match(/\S+\s*|\s+/g) ?? []
+}
+
+function wordDelay(speed: number) {
+  return Math.max(20, Math.min(500, Math.round((101 - speed) * 5)))
+}
+
+function usePrefersReducedMotion() {
+  const [reduce, setReduce] = React.useState(false)
+  React.useEffect(() => {
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    if (!media) return
+    const update = () => setReduce(media.matches)
+    update()
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
+  }, [])
+  return reduce
+}
+
+/**
+ * Streams text in word by word, like an agent's reply.
+ *
+ * The words still to come are laid out but invisible, so lines never re-wrap
+ * and the block never changes height while it streams. The cursor sits right
+ * after the last visible word. Timing comes from elapsed time on animation
+ * frames, so a slow frame never makes it drift or stutter, and only the
+ * newest words animate.
+ */
 function TerminalStreamText({
   children,
   mode = "type",
@@ -20,82 +56,94 @@ function TerminalStreamText({
   onComplete,
   className,
 }: TerminalStreamTextProps) {
-  const [revealedCount, setRevealedCount] = React.useState(0)
-  const intervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null)
-  const completedRef = React.useRef(false)
-
-  const words = React.useMemo(() => children.split(/(\s+)/), [children])
-
-  const delayPerWord = Math.max(20, Math.min(500, Math.round((101 - speed) * 5)))
-
-  React.useEffect(() => {
-    setRevealedCount(0)
-    completedRef.current = false
-  }, [children])
+  const tokens = React.useMemo(() => tokenize(children), [children])
+  const delay = wordDelay(speed)
+  const reduceMotion = usePrefersReducedMotion()
+  const [count, setCount] = React.useState(0)
+  const countRef = React.useRef(0)
+  const onCompleteRef = React.useRef(onComplete)
 
   React.useEffect(() => {
-    if (!enabled || completedRef.current) return
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
-    if (revealedCount >= words.length) {
-      if (!completedRef.current) {
-        completedRef.current = true
-        onComplete?.()
-      }
+  // New text starts over.
+  React.useEffect(() => {
+    countRef.current = 0
+    setCount(0)
+  }, [tokens])
+
+  React.useEffect(() => {
+    if (!enabled) return
+    const total = tokens.length
+    const show = (next: number) => {
+      if (next === countRef.current) return
+      countRef.current = next
+      setCount(next)
+    }
+    if (countRef.current >= total) return
+    if (reduceMotion || total === 0) {
+      show(total)
+      onCompleteRef.current?.()
       return
     }
 
-    intervalRef.current = setInterval(() => {
-      setRevealedCount((prev) => {
-        const next = prev + 1
-        if (next >= words.length) {
-          if (intervalRef.current) clearInterval(intervalRef.current)
-          intervalRef.current = null
-          setTimeout(() => {
-            completedRef.current = true
-            onComplete?.()
-          }, 0)
-        }
-        return next
-      })
-    }, delayPerWord)
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
+    // Resume from what is already shown.
+    const start = performance.now() - countRef.current * delay
+    let frame = 0
+    const tick = (now: number) => {
+      const next = Math.min(total, Math.floor((now - start) / delay) + 1)
+      show(next)
+      if (next < total) {
+        frame = requestAnimationFrame(tick)
+      } else {
+        onCompleteRef.current?.()
+      }
     }
-  }, [enabled, words.length, delayPerWord, onComplete, revealedCount])
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [tokens, delay, enabled, reduceMotion])
+
+  const shown = Math.min(count, tokens.length)
+  const streaming = shown < tokens.length
+  // Words still fading stay in their own spans until the fade is over.
+  const fading = mode === "fade" && !reduceMotion ? Math.min(shown, Math.ceil(FADE_MS / delay) + 1) : 0
+  const settled = tokens.slice(0, shown - fading).join("")
+  const rest = tokens.slice(shown).join("")
 
   return (
-    <span className={cn(className)}>
-      {words.map((word, i) => {
-        if (i >= revealedCount) return null
-        if (mode === "fade") {
-          return (
-            <span
-              key={i}
-              className="inline animate-in fade-in duration-300 fill-mode-backwards"
-              style={{ animationDelay: `${i * 50}ms` }}
-            >
-              {word}
-            </span>
-          )
-        }
-        return <span key={i}>{word}</span>
-      })}
-      {revealedCount < words.length && (
-        <span className="inline-block w-2 h-4 bg-terminal-cursor animate-blink ml-0.5 align-text-bottom" />
+    <span className={cn(className)} aria-busy={streaming || undefined}>
+      {settled}
+      {tokens.slice(shown - fading, shown).map((token, offset) => (
+        <span
+          key={shown - fading + offset}
+          className="terminal-stream-word"
+          style={{ animationDuration: `${FADE_MS}ms` }}
+        >
+          {token}
+        </span>
+      ))}
+      {streaming && (
+        <span aria-hidden="true" className="relative inline-block w-0 align-baseline">
+          <span
+            data-terminal-cursor=""
+            className="terminal-cursor absolute bottom-[-0.15em] left-[0.1em] h-[1.1em] w-[0.6em]"
+            // A cursor that is busy writing doesn't blink.
+            style={{ animation: "none" }}
+          />
+        </span>
+      )}
+      {rest && (
+        <span aria-hidden="true" className="invisible">
+          {rest}
+        </span>
       )}
     </span>
   )
 }
 
-function estimateStreamDurationMs(
-  text: string,
-  options?: { speed?: number; mode?: string }
-): number {
-  const speed = options?.speed ?? 26
-  const delayPerWord = Math.max(20, Math.min(500, Math.round((101 - speed) * 5)))
-  const wordCount = text.split(/\s+/).length
-  return wordCount * delayPerWord
+function estimateStreamDurationMs(text: string, options?: { speed?: number; mode?: string }): number {
+  return tokenize(text).length * wordDelay(options?.speed ?? 26)
 }
 
 export { TerminalStreamText, estimateStreamDurationMs }
