@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
+import { DeferredLink as Link } from "@/components/deferred-link"
 import { Bot, Check, Copy, ArrowRight } from "lucide-react"
 import { track } from "@vercel/analytics"
 

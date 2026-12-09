@@ -18,7 +18,8 @@ import {
   LayoutPanelTop,
   WandSparkles,
 } from "lucide-react"
-import Link from "next/link"
+import { DeferredLink as Link } from "@/components/deferred-link"
+import { releaseDeferredPrefetch } from "@/lib/deferred-prefetch"
 import { useEffect, useMemo, useState } from "react"
 import { MatrixRain } from "@/components/matrix-rain"
 import { OpenTUIRuntimeStatusCard } from "@/components/opentui/runtime-status-card"
@@ -286,7 +287,11 @@ function AgentSlideWithAutoStart() {
     return () => clearTimeout(timer)
   }, [])
 
-  const handleIntroComplete = () => setIntroStreamDone(true)
+  const handleIntroComplete = () => {
+    setIntroStreamDone(true)
+    // The demo has started; other pages can prefetch now.
+    releaseDeferredPrefetch()
+  }
   const handleFinalComplete = () => setFinalStreamDone(true)
 
   const showCommand = phase !== "idle"
