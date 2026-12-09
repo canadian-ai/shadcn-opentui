@@ -61,7 +61,7 @@ describe("AgentTerminal", () => {
     await waitFor(() => expect(terminalOf(agent)).toBeDefined())
 
     const input = screen.getByRole("textbox")
-    fireEvent.change(input, { target: { value: "greet Grace" } })
+    fireEvent.input(input, { target: { value: "greet Grace" } })
     fireEvent.keyDown(input, { key: "Enter" })
 
     await waitFor(() => expect(terminalOf(agent)?.value).toContain("hello Grace"))

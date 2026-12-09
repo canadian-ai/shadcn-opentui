@@ -30,7 +30,7 @@ const COMPONENTS = [
     type: 'registry:ui',
     title: 'Terminal',
     description: 'A fully featured terminal emulator component with command history, autocomplete, and theming.',
-    dependencies: ['lucide-react', 'tailwind-merge', 'clsx', 'tailwindcss-animate', 'tailwindcss'],
+    dependencies: ['@ui-sdk/core@0.1.0-beta.24', '@ui-sdk/react@0.1.0-beta.24', 'lucide-react', 'tailwind-merge', 'clsx', 'tailwindcss-animate', 'tailwindcss'],
     registryDependencies: ['utils', 'terminal-types', 'terminal-themes', 'terminal-renderers', 'terminal-theme-selector'],
     tailwind: {
       config: {
@@ -66,6 +66,29 @@ const COMPONENTS = [
       ".terminal-scrollbar": {
         "scrollbar-width": "thin",
         "scrollbar-color": "rgba(74, 222, 128, 0.3) transparent"
+      },
+      ".terminal-cursor": {
+        "background-color": "var(--terminal-cursor)",
+        "color": "var(--terminal-bg)",
+        "animation": "terminal-cursor-blink 1s step-end infinite"
+      },
+      ".terminal-cursor[data-idle]": {
+        "background-color": "transparent",
+        "color": "inherit",
+        "outline": "1px solid var(--terminal-cursor)",
+        "outline-offset": "-1px",
+        "animation": "none"
+      },
+      "@keyframes terminal-cursor-blink": {
+        "50%": {
+          "background-color": "transparent",
+          "color": "inherit"
+        }
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        ".terminal-cursor": {
+          "animation": "none"
+        }
       }
     },
     files: ['components/ui/terminal.tsx'],

@@ -239,13 +239,23 @@
     scrollbar-color: color-mix(in srgb, var(--terminal-primary) 30%, transparent) transparent;
   }
 
-  /* Use the browser caret for pixel-accurate positioning after tab completion. */
-  .bg-terminal-bg input.caret-transparent {
-    caret-color: var(--terminal-cursor) !important;
+  /*
+   * Block cursor, drawn over the character it sits on. It blinks like a real
+   * terminal (the character stays readable) and turns into an outline while
+   * the terminal isn't focused.
+   */
+  .terminal-cursor {
+    background-color: var(--terminal-cursor);
+    color: var(--terminal-bg);
+    animation: terminal-cursor-blink 1s step-end infinite;
   }
 
-  .bg-terminal-bg input.caret-transparent + .bg-terminal-cursor {
-    display: none;
+  .terminal-cursor[data-idle] {
+    background-color: transparent;
+    color: inherit;
+    outline: 1px solid var(--terminal-cursor);
+    outline-offset: -1px;
+    animation: none;
   }
 
   /* Progress bar line styling - prevent wrapping */
@@ -345,4 +355,17 @@
 .docs-content > div > section {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
+}
+
+@keyframes terminal-cursor-blink {
+  50% {
+    background-color: transparent;
+    color: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cursor {
+    animation: none;
+  }
 }
