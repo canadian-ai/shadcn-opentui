@@ -68,11 +68,9 @@ function TerminalSessionContent({
       {elements.map((child, i) => {
         if (i >= visibleCount) return null
         return (
-          <div
-            key={i}
-            className="animate-in fade-in duration-300 fill-mode-backwards"
-            style={{ animationDelay: `${i * 50}ms` }}
-          >
+          // Each block is already shown on its own schedule, so it fades in
+          // straight away rather than after a growing delay.
+          <div key={i} className="animate-in fade-in duration-300">
             {child}
           </div>
         )

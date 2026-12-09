@@ -33,6 +33,7 @@ import { TerminalJsTable } from "@/components/ui/terminal-js-table"
 import { TerminalEmailDraft } from "@/components/ui/terminal-email-draft"
 import { TerminalParallelTasks, type ParallelTask } from "@/components/ui/terminal-parallel-tasks"
 import { AgentQuickstartCard } from "@/components/docs/agent-quickstart-card"
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs"
 
 const homePreviewThemeNames = ["matrix", "tokyo-night", "catppuccin", "cai-dark", "cai-light"]
 
@@ -247,10 +248,12 @@ function AgentSlideWithAutoStart() {
   const [useCase, setUseCase] = useState<"code" | "email" | "database" | "prompt" | "parallel">("code")
   const [phase, setPhase] = useState<"idle" | "command" | "intro" | "artifact" | "final">("idle")
   const [introStreamDone, setIntroStreamDone] = useState(false)
+  const [finalStreamDone, setFinalStreamDone] = useState(false)
 
   useEffect(() => {
     setPhase("idle")
     setIntroStreamDone(false)
+    setFinalStreamDone(false)
     const t = setTimeout(() => setPhase("command"), 30)
     return () => clearTimeout(t)
   }, [useCase])
@@ -284,12 +287,14 @@ function AgentSlideWithAutoStart() {
   }, [])
 
   const handleIntroComplete = () => setIntroStreamDone(true)
+  const handleFinalComplete = () => setFinalStreamDone(true)
 
   const showCommand = phase !== "idle"
   const showIntro = phase === "intro" || phase === "artifact" || phase === "final"
   const showArtifact = phase === "artifact" || phase === "final"
   const showFinal = phase === "final"
-  const showAnalyzing = phase === "intro" || phase === "artifact" || phase === "final"
+  // The agent stops "analyzing" once its last line has finished streaming.
+  const showAnalyzing = phase === "intro" || phase === "artifact" || (phase === "final" && !finalStreamDone)
 
   const [useCaseDep, setUseCaseDep] = useState(0)
 
@@ -414,23 +419,29 @@ export default function Button({ title, onClick }: ButtonProps) {
 
   return (
     <div className="space-y-4 rounded-2xl border border-primary/20 bg-black/50 p-5 font-mono">
-      {/* use-case tabs */}
-      <div className="flex items-center gap-1 border-b border-terminal-border/30 pb-2 text-xs">
-        {(Object.keys(useCases) as Array<keyof typeof useCases>).map((uc) => (
-          <button
-            key={uc}
-            type="button"
-            onClick={() => { setUseCase(uc); setUseCaseDep((d) => d + 1) }}
-            className={`rounded-md px-3 py-1 transition-colors ${
-              useCase === uc
-                ? "bg-terminal-primary/20 text-terminal-primary"
-                : "text-terminal-muted hover:text-terminal-text"
-            }`}
-          >
-            {useCases[uc].label}
-          </button>
-        ))}
-      </div>
+      {/* Use-case tabs: UI SDK Tabs, so arrow keys, screen readers and a
+          connected agent (createAgent) can switch the session. */}
+      <Tabs
+        value={useCase}
+        onValueChange={(value) => {
+          if (!value) return
+          setUseCase(value as keyof typeof useCases)
+          setUseCaseDep((d) => d + 1)
+        }}
+        aria-label="Agent session example"
+      >
+        <TabsList className="flex items-center gap-1 border-b border-terminal-border/30 pb-2 text-xs">
+          {(Object.keys(useCases) as Array<keyof typeof useCases>).map((uc) => (
+            <TabsTab
+              key={uc}
+              value={uc}
+              className="rounded-md px-3 py-1 text-terminal-muted transition-colors hover:text-terminal-text focus-visible:outline focus-visible:outline-1 focus-visible:outline-terminal-primary aria-selected:bg-terminal-primary/20 aria-selected:text-terminal-primary"
+            >
+              {useCases[uc].label}
+            </TabsTab>
+          ))}
+        </TabsList>
+      </Tabs>
 
       <div className="flex items-center gap-2 border-b border-terminal-border/30 pb-1 text-xs text-terminal-muted">
         <span className="font-semibold text-terminal-primary">agent session</span>
@@ -448,7 +459,7 @@ export default function Button({ title, onClick }: ButtonProps) {
         {showArtifact && current.artifact}
 
         {showFinal && (
-          <TerminalStreamText speed={85} mode="fade">
+          <TerminalStreamText speed={85} mode="fade" onComplete={handleFinalComplete}>
             {current.final}
           </TerminalStreamText>
         )}
