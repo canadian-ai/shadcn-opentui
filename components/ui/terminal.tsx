@@ -1419,7 +1419,7 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
                   onFocus={() => setInputFocused(true)}
                   onBlur={() => setInputFocused(false)}
                   disabled={isProcessing || themeSelectorOpen}
-                  className="w-full bg-transparent border-none font-mono text-sm text-transparent caret-transparent outline-none placeholder:text-transparent sm:text-base"
+                  className="w-full bg-transparent border-none pr-[1ch] font-mono text-sm text-transparent caret-transparent outline-none placeholder:text-transparent sm:text-base"
                   aria-label="Terminal command"
                   autoComplete="off"
                   autoCapitalize="off"
