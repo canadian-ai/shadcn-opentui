@@ -136,6 +136,8 @@ npx shadcn@latest add @shadcn-opentui/terminal
 
 The registry index is published at [`/r/registry.json`](https://opentui.canadian-ai.app/r/registry.json). `bun run registry:health` runs the checks from shadcn's [Registry Health](https://ui.shadcn.com/docs/registry/health) monitor against the built registry: the index, every item, and a `shadcn add --dry-run` of every item.
 
+Registry URLs stay on `opentui.canadian-ai.app`, but the files come from GitHub. `/r/{name}.json` redirects (307) to the same file on [jsDelivr](https://www.jsdelivr.com/), pinned to the commit that is deployed: `https://cdn.jsdelivr.net/gh/canadian-ai/shadcn-opentui@<commit>/public/registry/{name}.json`. The files are open source, immutable for that commit and cached at the edge, so the site does no work for an install. The shadcn CLI follows the redirect. To serve the files from the site instead, set `REGISTRY_CDN=off` and redeploy. CI fails if `public/registry` isn't rebuilt and committed.
+
 ## Why Hunk matters
 
 [Hunk](https://github.com/modem-dev/hunk), a review-first terminal diff viewer built on OpenTUI, is a useful validation target for the codegen track. A strong outcome is translating Hunk-like OpenTUI experiences into browser-viewable, inspectable shadcn/React code.
