@@ -41,3 +41,13 @@ jobs:
           bun run registry:check-boundaries
           bun run registry:build
           bun run registry:health
+
+      # Installs are served from the committed public/registry files (through
+      # jsDelivr, pinned to the deployed commit), so they must be up to date.
+      - name: Registry files are committed and current
+        run: |
+          if ! git diff --quiet -- public/registry ':(exclude)public/registry/manifest.json'; then
+            git diff --stat -- public/registry ':(exclude)public/registry/manifest.json'
+            echo "::error::public/registry is out of date. Run 'bun run registry:build' and commit the result."
+            exit 1
+          fi
