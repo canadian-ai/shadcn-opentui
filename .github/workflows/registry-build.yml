@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'components/ui/terminal*.tsx'
+      - 'lib/opentui/generative-ui*.ts'
       - 'lib/opentui/plugins/cli/**'
       - 'scripts/build-registry.mjs'
       - 'scripts/check-registry-boundaries.mjs'

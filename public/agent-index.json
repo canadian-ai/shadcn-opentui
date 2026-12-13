@@ -9,6 +9,7 @@
     "short_context": "/llms.txt",
     "full_context": "/llms-full.txt",
     "agent_quickstart": "/docs/agents",
+    "generative_ui": "/docs/generative-ui",
     "ui_sdk": "/docs/ui-sdk",
     "opentui_frames": "/docs/opentui-frames",
     "terminal_docs": "/docs/components/terminal",
@@ -18,7 +19,8 @@
     "qa_json": "/qa.json",
     "skill": "/skills/shadcn-opentui/SKILL.md",
     "skills_index": "/skills/index.json",
-    "registry": "/registry/index.json"
+    "registry": "/registry/index.json",
+    "about": "/about"
   },
   "repository_agent_files": {
     "instructions": "AGENTS.md",
@@ -32,7 +34,7 @@
     "Use explicit approval before destructive or expensive operations.",
     "Run tests and type checks in the target project."
   ],
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "ui_sdk": {
     "summary": "Agent Terminal and TerminalSlider work with Vercel's UI SDK agent bridge, so an agent in the browser can read terminal output, run commands (risky ones wait for the person) and set sliders.",
     "packages": [
@@ -48,11 +50,65 @@
     "docs": "/docs/ui-sdk"
   },
   "opentui_runtime": {
-    "verified_version": "0.9.15",
+    "verified_version": "0.9.17",
     "browser_runtime": false,
     "frame_capture": true,
     "summary": "Render OpenTUI headlessly in Bun or CI, serialize captureSpans() and draw it with TerminalFrame as server-rendered DOM.",
     "install": "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json",
-    "docs": "/docs/opentui-frames"
+    "docs": "/docs/opentui-frames",
+    "element_coverage": {
+      "total": 22,
+      "captured": 19,
+      "partial": [
+        "a",
+        "image"
+      ],
+      "not_captured": [
+        "video"
+      ],
+      "docs": "/about"
+    }
+  },
+  "generative_ui": {
+    "summary": "An agent builds the session by streaming JSONL, one RFC 6902 JSON Patch per line, that edits a flat spec of catalog components. The interface draws as lines arrive, in the browser and in a real OpenTUI terminal.",
+    "install": "npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json",
+    "install_opentui_renderer": "npx shadcn@latest add https://opentui.canadian-ai.app/r/opentui-generative-ui.json",
+    "spec": "{ root, elements: { id: { type, props, children } } }",
+    "system_prompt": "catalogPrompt(terminalCatalog) from lib/opentui/generative-ui.ts",
+    "components": [
+      "Stack",
+      "Panel",
+      "Message",
+      "Text",
+      "Markdown",
+      "Status",
+      "Code",
+      "EditBlock",
+      "Table",
+      "EmailDraft",
+      "Tasks",
+      "Progress",
+      "Approval",
+      "Select",
+      "Tabs",
+      "Input",
+      "Banner"
+    ],
+    "actions": {
+      "Approval": [
+        "approve",
+        "decline"
+      ],
+      "Select": [
+        "select"
+      ],
+      "Tabs": [
+        "select"
+      ],
+      "Input": [
+        "submit"
+      ]
+    },
+    "docs": "/docs/generative-ui"
   }
 }

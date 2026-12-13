@@ -7,9 +7,13 @@
     "terminal-agent",
     "terminal-frame",
     "opentui-captured-frame",
+    "terminal-session",
+    "terminal-generative-ui",
     "thinking-indicator"
   ],
   "shared": [
+    "generative-ui",
+    "opentui-generative-ui",
     "terminal-types",
     "terminal-themes",
     "terminal-renderers",
@@ -30,5 +34,5 @@
     "cli-app-builder",
     "cli-plugin"
   ],
-  "generatedAt": "2026-12-09T03:43:33.800Z"
+  "generatedAt": "2026-12-13T23:51:38.843Z"
 }

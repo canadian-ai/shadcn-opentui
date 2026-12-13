@@ -8,7 +8,7 @@ const build = (...lines: string[]) => compileSpecStream(lines.join("\n")).spec
 
 describe("TerminalGenerativeUI", () => {
   it("draws every component in the terminal catalog", () => {
-    const ids = ["ask", "text", "md", "status", "code", "edit", "table", "mail", "tasks", "progress", "approve", "pick", "input", "panel"]
+    const ids = ["banner", "ask", "text", "md", "status", "code", "edit", "table", "mail", "tasks", "progress", "approve", "pick", "tabs", "input", "panel"]
     const spec = build(
       specLine.root("session"),
       specLine.add("session", "Stack", { gap: 2 }, ids),
@@ -24,7 +24,9 @@ describe("TerminalGenerativeUI", () => {
       specLine.add("progress", "Progress", { label: "Copying rows", value: 62 }),
       specLine.add("approve", "Approval", { title: "Run the migration on production?", detail: "12,480 rows" }),
       specLine.add("pick", "Select", { label: "Which database?", options: [{ value: "staging", label: "Staging" }] }),
-      specLine.add("input", "Input", { label: "Name the backup" }),
+      specLine.add("banner", "Banner", { text: "migrate" }),
+      specLine.add("tabs", "Tabs", { label: "View", options: [{ value: "plan", label: "Plan" }, { value: "sql", label: "SQL" }] }),
+      specLine.add("input", "Input", { label: "Name the backup", multiline: true }),
       specLine.add("panel", "Panel", { title: "Summary" }, ["inside"]),
       specLine.add("inside", "Text", { text: "Nested text" }),
     )
@@ -49,7 +51,9 @@ describe("TerminalGenerativeUI", () => {
     expect(screen.getByRole("progressbar", { name: "Copying rows" })).toHaveAttribute("aria-valuenow", "62")
     expect(screen.getByRole("group", { name: "Run the migration on production?" })).toBeInTheDocument()
     expect(screen.getByRole("group", { name: "Which database?" })).toBeInTheDocument()
-    expect(screen.getByLabelText("Name the backup")).toBeInTheDocument()
+    expect(screen.getByLabelText("Name the backup").tagName).toBe("TEXTAREA")
+    expect(screen.getByRole("heading", { name: "migrate" })).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: "Plan" })).toBeChecked()
     expect(screen.getByText("Summary")).toBeInTheDocument()
     expect(screen.getByText("Nested text")).toBeInTheDocument()
     expect(onIssue).not.toHaveBeenCalled()
@@ -85,7 +89,8 @@ describe("TerminalGenerativeUI", () => {
     const onAction = vi.fn()
     const spec = build(
       specLine.root("session"),
-      specLine.add("session", "Stack", undefined, ["approve", "pick", "input"]),
+      specLine.add("session", "Stack", undefined, ["approve", "pick", "input", "tabs"]),
+      specLine.add("tabs", "Tabs", { label: "View", options: [{ value: "plan", label: "Plan" }, { value: "sql", label: "SQL" }] }),
       specLine.add("approve", "Approval", { title: "Deploy to production?", confirmLabel: "Deploy" }),
       specLine.add("pick", "Select", { label: "Region", options: [{ value: "yul1", label: "Montréal" }, { value: "iad1", label: "Virginia" }] }),
       specLine.add("input", "Input", { label: "Release name" }),
@@ -104,6 +109,12 @@ describe("TerminalGenerativeUI", () => {
     await user.type(screen.getByLabelText("Release name"), "v2{Enter}")
     expect(onAction).toHaveBeenLastCalledWith({ elementId: "input", type: "Input", action: "submit", value: "v2" })
     expect(onAction).toHaveBeenCalledTimes(3)
+
+    screen.getByRole("radio", { name: "Plan" }).focus()
+    await user.keyboard("{ArrowRight}")
+    expect(onAction).toHaveBeenLastCalledWith({ elementId: "tabs", type: "Tabs", action: "select", value: "sql" })
+    expect(screen.getByRole("radio", { name: "SQL" })).toBeChecked()
+    expect(screen.getByRole("radio", { name: "SQL" })).toHaveFocus()
   })
 
   it("renders only the element a patch touched", () => {

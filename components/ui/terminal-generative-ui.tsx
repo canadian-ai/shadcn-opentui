@@ -216,6 +216,9 @@ function Progress({ props }: GenerativeUIComponentProps<{ label: string; value: 
 const BUTTON_CLASS =
   "rounded border px-3 py-1 text-xs font-mono transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-terminal-primary disabled:cursor-default disabled:opacity-50"
 
+const FIELD_CLASS =
+  "min-w-0 flex-1 border-terminal-border bg-transparent py-1 text-terminal-text placeholder:text-terminal-muted focus-visible:border-terminal-primary focus-visible:outline-none disabled:opacity-60"
+
 function Approval({
   props,
   emit,
@@ -316,7 +319,68 @@ function Select({ props, emit }: GenerativeUIComponentProps<{ label: string; opt
   )
 }
 
-function Input({ id, props, emit }: GenerativeUIComponentProps<{ label: string; placeholder?: string; submitLabel?: string }>) {
+function Tabs({ props, emit }: GenerativeUIComponentProps<{ label: string; options: Array<Record<string, unknown>>; value?: string }>) {
+  const options = props.options.flatMap((option) =>
+    typeof option.value === "string" ? [{ value: option.value, label: typeof option.label === "string" ? option.label : option.value }] : [],
+  )
+  const [selected, setSelected] = React.useState(props.value ?? options[0]?.value)
+  const choose = (value: string) => {
+    if (value === selected) return
+    setSelected(value)
+    emit("select", value)
+  }
+  return (
+    <div
+      role="radiogroup"
+      aria-label={props.label}
+      className="flex flex-wrap items-center gap-1 border-b border-terminal-border/40 px-2 pb-1 font-mono text-xs"
+      onKeyDown={(event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
+        if (!step || !options.length) return
+        event.preventDefault()
+        const next = options[(options.findIndex((option) => option.value === selected) + step + options.length) % options.length]
+        choose(next.value)
+        event.currentTarget.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)?.focus()
+      }}
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={selected === option.value}
+          data-value={option.value}
+          tabIndex={selected === option.value ? 0 : -1}
+          onClick={() => choose(option.value)}
+          className={cn(
+            "rounded-md px-3 py-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-terminal-primary",
+            selected === option.value ? "bg-terminal-primary/20 text-terminal-primary" : "text-terminal-muted hover:text-terminal-text",
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Banner({ props }: GenerativeUIComponentProps<{ text: string; tone?: string }>) {
+  return (
+    <div
+      role="heading"
+      aria-level={2}
+      className={cn("px-2 font-mono text-4xl font-black uppercase leading-none tracking-[0.2em]", TONE_CLASS[props.tone ?? "primary"])}
+    >
+      {props.text}
+    </div>
+  )
+}
+
+function Input({
+  id,
+  props,
+  emit,
+}: GenerativeUIComponentProps<{ label: string; placeholder?: string; submitLabel?: string; multiline?: boolean }>) {
   const [sent, setSent] = React.useState<string | null>(null)
   const inputId = `${React.useId()}-${id}`
   return (
@@ -333,19 +397,30 @@ function Input({ id, props, emit }: GenerativeUIComponentProps<{ label: string; 
       <label htmlFor={inputId} className="font-semibold text-terminal-text">
         {props.label}
       </label>
-      <div className="flex items-center gap-2">
+      <div className={cn("flex gap-2", props.multiline ? "items-start" : "items-center")}>
         <span aria-hidden="true" className="font-bold text-terminal-primary">
           {">"}
         </span>
-        <input
-          id={inputId}
-          name="value"
-          type="text"
-          autoComplete="off"
-          disabled={sent !== null}
-          placeholder={props.placeholder}
-          className="min-w-0 flex-1 border-b border-terminal-border bg-transparent py-1 text-terminal-text placeholder:text-terminal-muted focus-visible:border-terminal-primary focus-visible:outline-none disabled:opacity-60"
-        />
+        {props.multiline ? (
+          <textarea
+            id={inputId}
+            name="value"
+            rows={3}
+            disabled={sent !== null}
+            placeholder={props.placeholder}
+            className={cn(FIELD_CLASS, "resize-y self-stretch rounded border px-2")}
+          />
+        ) : (
+          <input
+            id={inputId}
+            name="value"
+            type="text"
+            autoComplete="off"
+            disabled={sent !== null}
+            placeholder={props.placeholder}
+            className={cn(FIELD_CLASS, "border-b")}
+          />
+        )}
         <button
           type="submit"
           disabled={sent !== null}
@@ -461,7 +536,9 @@ const terminalComponents: GenerativeUIComponents = {
   Progress,
   Approval,
   Select,
+  Tabs,
   Input,
+  Banner,
 }
 
 interface TerminalGenerativeUIProps {

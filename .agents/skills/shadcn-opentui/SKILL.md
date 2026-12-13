@@ -38,12 +38,24 @@ After installation, inspect the copied source before editing it. Do not assume A
 Prefer one continuous session surface over a collection of unrelated cards. A good agent terminal can show:
 
 - the user's command or request;
-- a short analyzing/thinking indicator;
+- a status line that says what the agent is doing now, and goes away when it is done;
 - streaming text;
 - tool calls or task progress;
 - edit/diff artifacts;
 - explicit approval state;
 - final result or error.
+
+## Let the agent build the session (generative UI)
+
+When a model should produce the interface, not just text, install generative UI (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json`).
+
+1. Server: call the model with `catalogPrompt(terminalCatalog)` from `@/lib/opentui/generative-ui` as the system prompt and return its text stream. The model writes JSONL: one JSON Patch per line on `{ root, elements }`.
+2. Client: `const { spec, streaming, consume } = useGenerativeUIStream()`, `await consume(response)`, and render `<TerminalGenerativeUI spec={spec} streaming={streaming} onAction={sendToAgent} />`.
+3. Keep one `Status` element: update its label as the work changes and remove it at the end. Never leave a fixed "Thinking" indicator on screen.
+4. Use `Approval` before destructive, expensive or production actions, and enforce the same rule on the server.
+5. To add a component, extend the catalog with `defineCatalog` and pass a renderer in `components`. Don't add an image component without a host allowlist.
+
+For a native terminal, render the same spec with `OpenTUIGenerativeUI` from `@/lib/opentui/generative-ui-opentui` (`/r/opentui-generative-ui.json`). Guide: https://opentui.canadian-ai.app/docs/generative-ui
 
 ## Let a browser agent drive the terminal (UI SDK)
 

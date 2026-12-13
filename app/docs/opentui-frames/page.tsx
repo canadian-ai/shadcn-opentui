@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const install = `npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json
 # where you capture frames (Bun, a server, CI):
-bun add @opentui/core@^0.9.15 @opentui/react@^0.9.15`
+bun add @opentui/core@^0.9.17 @opentui/react@^0.9.17`
 
 const capture = `// capture-frame.tsx: run with bun
 import { testRender } from "@opentui/react/test-utils"
@@ -105,7 +105,7 @@ export default function OpenTUIFramesPage() {
       </header>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">A frame from real OpenTUI 0.9.15</h2>
+        <h2 className="text-2xl font-semibold">A frame from real OpenTUI 0.9.17</h2>
         <p className="text-muted-foreground">
           Rendered by <code>@opentui/react</code> in CI after a simulated key press, then drawn here with no JavaScript.
         </p>

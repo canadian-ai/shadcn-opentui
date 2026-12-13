@@ -28,9 +28,19 @@ npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json
 
 Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` in your global stylesheet. Guide: /docs/ui-sdk
 
+## Generative UI (agent-built sessions)
+
+Let the agent build the session instead of printing text you parse. It streams JSONL, one RFC 6902 JSON Patch per line, editing a flat spec `{ root, elements: { id: { type, props, children } } }` (the json-render shape). Each element names a component from a catalog you control. `TerminalGenerativeUI` draws it as lines arrive; `useGenerativeUIStream().consume(response)` reads any text stream; `catalogPrompt(terminalCatalog)` is the system prompt for the model. The agent shows what it is doing with one `Status` element, updates it and removes it when done; `Approval`, `Select`, `Tabs` and `Input` report the person's answer through `onAction`. 17 components: Stack, Panel, Message, Text, Markdown, Status, Code, EditBlock, Table, EmailDraft, Tasks, Progress, Approval, Select, Tabs, Input, Banner. Elements are checked against the catalog before they draw; model text is never rendered as HTML.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json
+```
+
+The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`, Bun or Node 26.4+), with keyboard answers. Guide: /docs/generative-ui
+
 ## Real OpenTUI frames (OpenTUI 0.9)
 
-OpenTUI 0.9.15 still has no browser build (it loads a native library through Bun or Node 26.4+). Render your OpenTUI app headlessly in Bun or CI with `testRender` from `@opentui/react/test-utils`, serialize `captureSpans()` with `serializeCapturedFrame`, and draw it with TerminalFrame: plain, accessible DOM, server-rendered, no emulator or canvas.
+OpenTUI 0.9.17 still has no browser build (it loads a native library through Bun or Node 26.4+). Every element of OpenTUI's React API is rendered in CI and tracked in a coverage table at /about (19 of 22 captured, image and links partly, video not). Render your OpenTUI app headlessly in Bun or CI with `testRender` from `@opentui/react/test-utils`, serialize `captureSpans()` with `serializeCapturedFrame`, and draw it with TerminalFrame: plain, accessible DOM, server-rendered, no emulator or canvas.
 
 ```bash
 npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json
@@ -41,11 +51,13 @@ Guide: /docs/opentui-frames
 ## Read next
 
 - Agent quickstart and templates: /docs/agents
+- Generative UI: /docs/generative-ui
 - UI SDK agent bridge: /docs/ui-sdk
 - Real OpenTUI frames: /docs/opentui-frames
 - Terminal component: /docs/components/terminal
 - Installation: /docs/installation
 - Quick start: /docs/quick-start
+- About and OpenTUI element coverage: /about
 - FAQ: /docs/faq
 - Shadcn OpenTUI vs termcn: /docs/compare-termcn
 - Themes: /docs/themes

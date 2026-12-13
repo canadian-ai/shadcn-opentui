@@ -27,6 +27,6 @@ describe("browser OpenTUI capability", () => {
   })
 
   it("provides a single install command for automation", () => {
-    expect(getOpenTUIInstallCommand()).toBe("bun add @opentui/core@^0.9.15 @opentui/react@^0.9.15")
+    expect(getOpenTUIInstallCommand()).toBe("bun add @opentui/core@^0.9.17 @opentui/react@^0.9.17")
   })
 })

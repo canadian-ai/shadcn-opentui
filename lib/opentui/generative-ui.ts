@@ -614,14 +614,31 @@ export const terminalCatalog = defineCatalog({
       },
       actions: ["select"],
     },
+    Tabs: {
+      description: "Asks the person to switch between a few views or modes, laid out in a row.",
+      props: {
+        label: { type: "string", required: true },
+        options: { type: "object[]", required: true, item: "{ value: string, label: string }" },
+        value: { type: "string", description: "the option that starts selected" },
+      },
+      actions: ["select"],
+    },
     Input: {
-      description: "Asks the person for a line of text.",
+      description: "Asks the person for text: one line, or several with multiline.",
       props: {
         label: { type: "string", required: true },
         placeholder: { type: "string" },
         submitLabel: { type: "string" },
+        multiline: { type: "boolean" },
       },
       actions: ["submit"],
+    },
+    Banner: {
+      description: "A few words in very large type, for a title or a result worth celebrating.",
+      props: {
+        text: { type: "string", required: true, description: "keep it under 12 characters" },
+        tone: { type: "string", enum: TONES },
+      },
     },
   },
 })
