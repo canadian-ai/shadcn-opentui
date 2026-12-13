@@ -2,7 +2,7 @@
   "project": "Shadcn OpenTUI",
   "canonical": "https://opentui.canadian-ai.app",
   "repository": "https://github.com/canadian-ai/shadcn-opentui",
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "items": [
     {
       "question": "What is Shadcn OpenTUI?",
@@ -42,7 +42,11 @@
     },
     {
       "question": "Can OpenTUI 0.9 run in the browser?",
-      "answer": "Not yet. @opentui/core 0.9.15 loads a native library per platform through Bun or Node 26.4+. Shadcn OpenTUI renders OpenTUI headlessly in Bun or CI, serializes the captured frame, and draws it with TerminalFrame as plain, accessible, server-rendered DOM. See /docs/opentui-frames."
+      "answer": "Not yet. @opentui/core 0.9.17 loads a native library per platform through Bun or Node 26.4+. Shadcn OpenTUI renders OpenTUI headlessly in Bun or CI, serializes the captured frame, and draws it with TerminalFrame as plain, accessible, server-rendered DOM. See /docs/opentui-frames."
+    },
+    {
+      "question": "Can an AI agent generate the terminal interface itself?",
+      "answer": "Yes. Install terminal-generative-ui (npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json). The agent streams JSONL, one JSON Patch per line, naming components from a catalog you control: status, text, edit blocks, tables, task runners, approvals, inputs. TerminalGenerativeUI draws the session as lines arrive and reports approvals and choices through onAction. catalogPrompt(terminalCatalog) is the system prompt. The same stream also draws in a real OpenTUI terminal. Guide: https://opentui.canadian-ai.app/docs/generative-ui"
     }
   ]
 }

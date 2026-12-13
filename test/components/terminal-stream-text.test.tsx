@@ -92,6 +92,19 @@ describe("TerminalStreamText", () => {
     expect(visibleText(container.firstElementChild as HTMLElement)).toBe("A ")
   })
 
+  it("keeps its place when the text only grows, like a reply still arriving", () => {
+    const { container, rerender } = render(<TerminalStreamText speed={SPEED}>{"The original email"}</TerminalStreamText>)
+    advance(WORD_MS * 2 + 5)
+    const root = () => container.firstElementChild as HTMLElement
+    expect(visibleText(root())).toBe("The original email")
+    rerender(<TerminalStreamText speed={SPEED}>{"The original email reads too passive."}</TerminalStreamText>)
+    advance(20)
+    // Nothing already shown is hidden again.
+    expect(visibleText(root())?.startsWith("The original email")).toBe(true)
+    advance(WORD_MS * 3)
+    expect(visibleText(root())).toBe("The original email reads too passive.")
+  })
+
   it("shows everything at once for people who prefer less motion", () => {
     const matchMedia = window.matchMedia
     window.matchMedia = ((query: string) => ({ ...matchMedia(query), matches: query.includes("reduce") })) as typeof window.matchMedia

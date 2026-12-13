@@ -196,6 +196,89 @@
       ]
     },
     {
+      "name": "terminal-session",
+      "type": "registry:ui",
+      "title": "Terminal Session Blocks",
+      "description": "The blocks of an agent session: the person's message, streamed text, an edit block, a data table, an email draft, a task runner and a staggered session container.",
+      "dependencies": [
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://opentui.canadian-ai.app/r/terminal.json"
+      ],
+      "css": {
+        ".terminal-stream-word": {
+          "animation-name": "terminal-stream-word-in",
+          "animation-timing-function": "ease-out",
+          "animation-fill-mode": "both"
+        },
+        "@keyframes terminal-stream-word-in": {
+          "from": {
+            "opacity": "0.35"
+          }
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          ".terminal-stream-word": {
+            "animation": "none"
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "components/ui/terminal-message.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-stream-text.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-edit-block.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-js-table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-email-draft.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-parallel-tasks.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/terminal-session-content.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "terminal-generative-ui",
+      "type": "registry:ui",
+      "title": "Terminal Generative UI",
+      "description": "Lets an agent build the session interface: it streams JSON Patch lines, each naming a component from a catalog you control, and the interface draws as the lines arrive. Status, edits, tables, tasks, approvals and inputs, with actions reported back.",
+      "dependencies": [
+        "tailwind-merge",
+        "clsx"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://opentui.canadian-ai.app/r/terminal-session.json",
+        "https://opentui.canadian-ai.app/r/thinking-indicator.json",
+        "https://opentui.canadian-ai.app/r/generative-ui.json"
+      ],
+      "files": [
+        {
+          "path": "components/ui/terminal-generative-ui.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "thinking-indicator",
       "type": "registry:ui",
       "title": "Thinking Indicator",
@@ -256,6 +339,41 @@
         {
           "path": "components/ui/terminal-thinking-indicator.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "generative-ui",
+      "type": "registry:lib",
+      "title": "Generative UI Engine",
+      "description": "The spec, the JSONL patch stream, the catalog check and the model prompt for generated terminal interfaces. No dependencies; runs in the browser, on a server and under Bun.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/opentui/generative-ui.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/generative-ui.ts"
+        }
+      ]
+    },
+    {
+      "name": "opentui-generative-ui",
+      "type": "registry:lib",
+      "title": "Generative UI for OpenTUI",
+      "description": "Draws the same generated spec in a real terminal with OpenTUI: every catalog component as native elements, with keyboard answers. For Bun or Node 26.4+.",
+      "dependencies": [
+        "@opentui/core@^0.9.17",
+        "@opentui/react@^0.9.17"
+      ],
+      "registryDependencies": [
+        "https://opentui.canadian-ai.app/r/generative-ui.json"
+      ],
+      "files": [
+        {
+          "path": "lib/opentui/generative-ui-opentui.ts",
+          "type": "registry:lib",
+          "target": "lib/opentui/generative-ui-opentui.ts"
         }
       ]
     },

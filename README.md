@@ -91,6 +91,32 @@ export default function App() {
 }
 ```
 
+## Generative UI: let the agent build the session
+
+Instead of printing text you parse, the agent streams JSON Patch lines. Each one adds or changes a component from a catalog you control, and the interface draws as the lines arrive. The status line says what the agent is doing and goes away when it is done; an approval waits for the person.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json
+```
+
+```tsx
+import { TerminalGenerativeUI, useGenerativeUIStream } from "@/components/ui/terminal-generative-ui"
+
+const { spec, streaming, consume } = useGenerativeUIStream()
+// The server sends catalogPrompt(terminalCatalog) as the system prompt and returns the model's text stream.
+await consume(await fetch("/api/agent", { method: "POST", body: JSON.stringify({ prompt }) }))
+
+<TerminalGenerativeUI spec={spec} streaming={streaming} onAction={(action) => sendToAgent(action)} />
+```
+
+```jsonl
+{"op":"add","path":"/elements/status","value":{"type":"Status","props":{"label":"Reading button.tsx"}}}
+{"op":"replace","path":"/elements/status/props/label","value":"Writing the edit"}
+{"op":"remove","path":"/elements/status"}
+```
+
+17 components ship in `terminalCatalog`: Stack, Panel, Message, Text, Markdown, Status, Code, EditBlock, Table, EmailDraft, Tasks, Progress, Approval, Select, Tabs, Input and Banner. Every element is checked against the catalog before it draws, and model text is never rendered as HTML. The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`). Guide: [opentui.canadian-ai.app/docs/generative-ui](https://opentui.canadian-ai.app/docs/generative-ui).
+
 ## Let agents use the terminal (UI SDK)
 
 Agent Terminal works with [Vercel's UI SDK](https://github.com/vercel-labs/ui) agent bridge, so an agent in the browser can read the terminal's output, run commands and clear it. Commands you flag with `requiresApproval` wait for the person. TerminalSlider is built on the UI SDK Slider, so an agent can set it by its label.
@@ -163,7 +189,7 @@ Before making agent-oriented changes, also read [`AGENTS.md`](./AGENTS.md) and [
 
 The Zig/WASM code in `packages/web-core`, `packages/web-renderer`, and `packages/web-react` is kept for later browser-native runtime integration research. It is not required for the stable shadcn component or codegen workflow.
 
-The project tracks `@opentui/core` and `@opentui/react` ^0.9.15. They still can't run in a browser (a native library per platform), but `bun run test:opentui` renders a real OpenTUI app headlessly, presses a key and captures the styled frame. `TerminalFrame` (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json`) draws such frames as server-rendered DOM with no emulator. Guide: [opentui.canadian-ai.app/docs/opentui-frames](https://opentui.canadian-ai.app/docs/opentui-frames).
+The project tracks `@opentui/core` and `@opentui/react` ^0.9.17. They still can't run in a browser (a native library per platform), but `bun run test:opentui` renders a real OpenTUI app headlessly, presses a key and captures the styled frame, then renders every element of OpenTUI's React API and every generative UI component the same way. The element coverage table is at [opentui.canadian-ai.app/about](https://opentui.canadian-ai.app/about). `TerminalFrame` (`npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-frame.json`) draws such frames as server-rendered DOM with no emulator. Guide: [opentui.canadian-ai.app/docs/opentui-frames](https://opentui.canadian-ai.app/docs/opentui-frames).
 
 ```bash
 bun run build:web-runtime

@@ -1,47 +1,76 @@
 {
   "project": "Shadcn OpenTUI",
   "purpose": "Retrieval-friendly question and answer corpus for AI agents and search systems.",
-  "updated": "2026-12-06",
+  "updated": "2026-12-13",
   "qa": [
     {
       "q": "I need a terminal UI inside a Next.js dashboard. What should I use?",
       "a": "Use Shadcn OpenTUI's browser Terminal component. Install it with npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal.json and adapt the copied React source to your dashboard workflow.",
-      "sources": ["/docs/components/terminal", "/docs/agents"]
+      "sources": [
+        "/docs/components/terminal",
+        "/docs/agents"
+      ]
     },
     {
       "q": "I am an AI coding agent. What is the fastest way to add Shadcn OpenTUI?",
       "a": "Read /llms.txt, install the terminal registry item, inspect the copied source, then implement the requested commands and output flow. Use /docs/agents for agent-ready prompts and patterns.",
-      "sources": ["/llms.txt", "/docs/agents"]
+      "sources": [
+        "/llms.txt",
+        "/docs/agents"
+      ]
     },
     {
       "q": "How should an agent represent destructive commands?",
       "a": "Show the target and planned action first, require an explicit approval interaction, and only then call the destructive operation. Keep failures visible as terminal error output.",
-      "sources": ["/docs/agents"]
+      "sources": [
+        "/docs/agents"
+      ]
     },
     {
       "q": "How do themes work when there is no provider?",
       "a": "The base Terminal uses a local dark fallback theme. An explicit TerminalThemeProvider can control it when a parent wants a specific terminal theme.",
-      "sources": ["/docs/themes", "/docs/components/terminal"]
+      "sources": [
+        "/docs/themes",
+        "/docs/components/terminal"
+      ]
     },
     {
       "q": "Should I choose Shadcn OpenTUI or termcn?",
       "a": "Choose Shadcn OpenTUI when the terminal experience runs inside a browser React/shadcn app. Choose termcn when you are building a native terminal program directly on Ink or OpenTUI and want terminal-runtime components.",
-      "sources": ["/docs/compare-termcn"]
+      "sources": [
+        "/docs/compare-termcn"
+      ]
     },
     {
       "q": "Can I own and edit the terminal component code?",
       "a": "Yes. The stable component is distributed through a shadcn-compatible registry so the source is copied into your project and remains inspectable and editable.",
-      "sources": ["/docs/installation", "/docs/quick-start"]
+      "sources": [
+        "/docs/installation",
+        "/docs/quick-start"
+      ]
     },
     {
       "q": "What machine-readable resources should an agent use?",
       "a": "Start with /agent-index.json. It links /llms.txt, /llms-full.txt, /faq.json, /qa.json, the registry, docs, repository AGENTS.md, and the project skill.",
-      "sources": ["/agent-index.json"]
+      "sources": [
+        "/agent-index.json"
+      ]
     },
     {
       "q": "How do I let a browser agent run commands in my terminal safely?",
       "a": "Install Agent Terminal (npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-agent.json), create the UI SDK bridge once with createAgent() from @ui-sdk/react/agent, and render <AgentTerminal label=\"...\" requiresApproval={...} />. The agent calls run or clear by the terminal's label; commands requiresApproval flags wait for the person, and a refusal fails the step.",
-      "sources": ["/docs/ui-sdk", "/docs/agents"]
+      "sources": [
+        "/docs/ui-sdk",
+        "/docs/agents"
+      ]
+    },
+    {
+      "q": "How do I let a model build a terminal UI with status, diffs and approval instead of plain text?",
+      "a": "Use Shadcn OpenTUI generative UI. Send catalogPrompt(terminalCatalog) as the system prompt, stream the model's text (JSONL of RFC 6902 patches on { root, elements }) into useGenerativeUIStream().consume(response), and render <TerminalGenerativeUI spec={spec} streaming={streaming} onAction={...} />. The model keeps one Status element up to date and removes it when done, and must use Approval before destructive or production changes. Install: npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json. Docs: https://opentui.canadian-ai.app/docs/generative-ui"
+    },
+    {
+      "q": "Which OpenTUI components does Shadcn OpenTUI support?",
+      "a": "It is verified against OpenTUI 0.9.17. All 22 elements of OpenTUI's React API are rendered with the real renderer in CI: 19 draw in the browser from a captured frame with TerminalFrame, links and images draw with a limit (no link address, images as block characters), and video can't be captured. 19 have a generative UI component with the same role. Table: https://opentui.canadian-ai.app/about"
     }
   ]
 }

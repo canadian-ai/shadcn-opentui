@@ -70,9 +70,27 @@ Shadcn OpenTUI works with Vercel's UI SDK (https://github.com/vercel-labs/ui), p
 
 Example: `await agent.act({ steps: [{ ref: "Deploy console", action: "run", args: ["status"] }] })`.
 
+## Generative UI (agent-built sessions)
+
+Let the agent build the session instead of printing text you parse. It streams JSONL, one RFC 6902 JSON Patch per line, editing a flat spec `{ root, elements: { id: { type, props, children } } }` (the json-render shape). Each element names a component from a catalog you control. `TerminalGenerativeUI` draws it as lines arrive; `useGenerativeUIStream().consume(response)` reads any text stream; `catalogPrompt(terminalCatalog)` is the system prompt for the model. The agent shows what it is doing with one `Status` element, updates it and removes it when done; `Approval`, `Select`, `Tabs` and `Input` report the person's answer through `onAction`. 17 components: Stack, Panel, Message, Text, Markdown, Status, Code, EditBlock, Table, EmailDraft, Tasks, Progress, Approval, Select, Tabs, Input, Banner. Elements are checked against the catalog before they draw; model text is never rendered as HTML.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json
+```
+
+The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`, Bun or Node 26.4+), with keyboard answers. Guide: /docs/generative-ui
+
+- `lib/opentui/generative-ui.ts` (registry item `generative-ui`, no dependencies): `createSpecStream()` with `push(chunk)` / `end()`, `compileSpecStream(jsonl)`, `applySpecPatch(spec, patch)` (immutable, only the path is copied), `checkElement`, `validateSpec`, `orderedElementIds`, `defineCatalog`, `catalogPrompt(catalog, { rules })`, `terminalCatalog`, `specLine` helpers and `playSpecStream(steps, onLine, onDone)` for recorded demos.
+- `components/ui/terminal-generative-ui.tsx` (registry item `terminal-generative-ui`): `<TerminalGenerativeUI spec catalog? components? streaming? onAction? onIssue? />` and `useGenerativeUIStream({ initialSpec?, maxElements? })` returning `{ spec, streaming, issues, push, finish, reset, consume }`. A component in the map receives `{ id, props, children, streaming, emit }`; `props` are already checked.
+- Patches write to `/root` and `/elements/<id>...` only; `add` to `/elements/<id>/children/-` appends; a missing `props` object is created; `__proto__`, `constructor` and `prototype` keys are refused. A bad line is reported in `issues` and skipped. Limits: 200 elements, 16 levels.
+- To stream long text, add a `Text` and `replace` its `/props/text` as it grows: `TerminalStreamText` keeps the words already shown.
+- `lib/opentui/generative-ui-opentui.ts` (registry item `opentui-generative-ui`): `OpenTUIGenerativeUI({ spec, catalog?, palette?, onAction?, interactive? })` for real OpenTUI. Keys: y / n for Approval, 1-9 for Select and Tabs, Enter for Input. `bun scripts/verify-opentui-generative-ui.ts` renders every catalog component with real OpenTUI and answers from the keyboard.
+- `lib/opentui/compat.ts` lists every OpenTUI React element with its frame-capture status and catalog equivalent; `bun scripts/verify-opentui-elements.ts` renders each one and fails if OpenTUI adds an element the table doesn't know.
+- Images are left out of the catalog on purpose: a model-chosen image address can leak data. Add your own component with an allowlist.
+
 ## Real OpenTUI frames (OpenTUI 0.9)
 
-The project depends on @opentui/core and @opentui/react ^0.9.15. They still can't run in a browser: core loads a native Zig library per platform through Bun FFI (Bun 1.3.14+ requested) or Node 26.4+. `bun scripts/verify-opentui.ts` renders a real app headlessly, presses a key, captures the frame and checks it converts; CI runs it in `test:ci`.
+The project depends on @opentui/core and @opentui/react ^0.9.17. They still can't run in a browser: core loads a native Zig library per platform through Bun FFI (Bun 1.3.14+ requested) or Node 26.4+. `bun scripts/verify-opentui.ts` renders a real app headlessly, presses a key, captures the frame and checks it converts; CI runs it in `test:ci`.
 
 - `lib/opentui/captured-frame.ts` (registry item `opentui-captured-frame`): `serializeCapturedFrame(captureSpans())` makes JSON-safe frames. Colours decode OpenTUI's flags: 512 = terminal default, 256 = palette index in the low byte. `frameToRows(frame, palette)` merges same-style spans, swaps inverse colours safely, keeps hidden cells without ink, marks wide characters, drops trailing blanks, and gives each row a content key. `frameToText` matches `captureCharFrame()` without the trailing newline.
 - `components/ui/terminal-frame.tsx` (registry item `terminal-frame`): `<TerminalFrame frame label palette? />`. No hooks, so it renders on the server. Each row is one escaped HTML string, memoised by content key.

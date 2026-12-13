@@ -21,17 +21,10 @@ import {
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { MatrixRain } from "@/components/matrix-rain"
-import { OpenTUIRuntimeStatusCard } from "@/components/opentui/runtime-status-card"
 import { Terminal } from "@/components/ui/terminal"
 import { TerminalThemeProvider, prebuiltThemes, useTerminalTheme, type ThemeConfig } from "@/lib/opentui/themes"
-import { TerminalMessage } from "@/components/ui/terminal-message"
-import { TerminalThinkingIndicator } from "@/components/ui/terminal-thinking-indicator"
-import { TerminalStreamText } from "@/components/ui/terminal-stream-text"
-import { TerminalSessionContent } from "@/components/ui/terminal-session-content"
-import { TerminalEditBlock } from "@/components/ui/terminal-edit-block"
-import { TerminalJsTable } from "@/components/ui/terminal-js-table"
-import { TerminalEmailDraft } from "@/components/ui/terminal-email-draft"
-import { TerminalParallelTasks, type ParallelTask } from "@/components/ui/terminal-parallel-tasks"
+import { AgentSessionPlayer } from "@/components/docs/agent-session-player"
+import { agentSessionStreams, type AgentSessionUseCase } from "@/lib/demos/agent-session-streams"
 import { AgentQuickstartCard } from "@/components/docs/agent-quickstart-card"
 import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs"
 
@@ -186,236 +179,8 @@ function LandingDemoShowcase() {
   )
 }
 
-function ParallelTasksRunner({ useCaseDep }: { useCaseDep: number }) {
-  const [pts, setPts] = useState<ParallelTask[]>([
-    { id: "lint", label: "lint --fix", status: "pending", duration: "---" },
-    { id: "typecheck", label: "typecheck", status: "pending", duration: "---" },
-    { id: "test", label: "test --run", status: "pending", duration: "---" },
-    { id: "build", label: "build --prod", status: "pending", duration: "---" },
-  ])
-
-  useEffect(() => {
-    setPts([
-      { id: "lint", label: "lint --fix", status: "pending", duration: "---" },
-      { id: "typecheck", label: "typecheck", status: "pending", duration: "---" },
-      { id: "test", label: "test --run", status: "pending", duration: "---" },
-      { id: "build", label: "build --prod", status: "pending", duration: "---" },
-    ])
-    const start = Date.now()
-
-    const interval = setInterval(() => {
-      const elapsed = (Date.now() - start) / 1000
-      setPts((prev) =>
-        prev.map((t) => {
-          if (t.id === "lint") {
-            if (elapsed < 0.8) return { ...t, status: "running" as const, progress: Math.round((elapsed / 0.8) * 100), duration: `${elapsed.toFixed(1)}s` }
-            return { ...t, status: "success" as const, progress: 100, duration: "0.8s" }
-          }
-          if (t.id === "typecheck") {
-            if (elapsed < 0.4) return { ...t, status: "pending" as const }
-            const runElapsed = elapsed - 0.4
-            const prog = Math.min(100, Math.round((runElapsed / 1.2) * 100))
-            if (elapsed < 1.6) return { ...t, status: "running" as const, progress: prog, duration: `${runElapsed.toFixed(1)}s` }
-            return { ...t, status: "success" as const, progress: 100, duration: "1.6s" }
-          }
-          if (t.id === "test") {
-            if (elapsed < 0.9) return { ...t, status: "pending" as const }
-            const runElapsed = elapsed - 0.9
-            const prog = Math.min(100, Math.round((runElapsed / 1.5) * 100))
-            if (elapsed < 2.4) return { ...t, status: "running" as const, progress: prog, duration: `${runElapsed.toFixed(1)}s` }
-            return { ...t, status: "success" as const, progress: 100, duration: "1.5s" }
-          }
-          if (t.id === "build") {
-            if (elapsed < 1.5) return { ...t, status: "pending" as const }
-            const runElapsed = elapsed - 1.5
-            const prog = Math.min(100, Math.round((runElapsed / 1.8) * 100))
-            if (elapsed < 3.3) return { ...t, status: "running" as const, progress: prog, duration: `${runElapsed.toFixed(1)}s` }
-            return { ...t, status: "success" as const, progress: 100, duration: "1.8s" }
-          }
-          return t
-        }),
-      )
-    }, 80)
-
-    return () => clearInterval(interval)
-  }, [useCaseDep])
-
-  return <TerminalParallelTasks tasks={pts} />
-}
-
 function AgentSlideWithAutoStart() {
-  const [started, setStarted] = useState(false)
-  const [useCase, setUseCase] = useState<"code" | "email" | "database" | "prompt" | "parallel">("code")
-  const [phase, setPhase] = useState<"idle" | "command" | "intro" | "artifact" | "final">("idle")
-  const [introStreamDone, setIntroStreamDone] = useState(false)
-  const [finalStreamDone, setFinalStreamDone] = useState(false)
-
-  useEffect(() => {
-    setPhase("idle")
-    setIntroStreamDone(false)
-    setFinalStreamDone(false)
-    const t = setTimeout(() => setPhase("command"), 30)
-    return () => clearTimeout(t)
-  }, [useCase])
-
-  useEffect(() => {
-    if (phase === "command") {
-      const t = setTimeout(() => setPhase("intro"), 200)
-      return () => clearTimeout(t)
-    }
-  }, [phase])
-
-  useEffect(() => {
-    if (introStreamDone && phase === "intro") {
-      setPhase("artifact")
-    }
-  }, [introStreamDone, phase])
-
-  useEffect(() => {
-    if (phase === "artifact") {
-      const t = setTimeout(() => setPhase("final"), 200)
-      return () => clearTimeout(t)
-    }
-  }, [phase])
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setStarted(true)
-      setPhase("command")
-    }, 500)
-    return () => clearTimeout(timer)
-  }, [])
-
-  const handleIntroComplete = () => setIntroStreamDone(true)
-  const handleFinalComplete = () => setFinalStreamDone(true)
-
-  const showCommand = phase !== "idle"
-  const showIntro = phase === "intro" || phase === "artifact" || phase === "final"
-  const showArtifact = phase === "artifact" || phase === "final"
-  const showFinal = phase === "final"
-  // The agent stops "analyzing" once its last line has finished streaming.
-  const showAnalyzing = phase === "intro" || phase === "artifact" || (phase === "final" && !finalStreamDone)
-
-  const [useCaseDep, setUseCaseDep] = useState(0)
-
-  const promptCode = `const prompt = \`Generate a React component that:
-- Accepts \\\`title\\\` and \\\`onClick\\\` props
-- Renders a styled button with hover/active states
-- Uses Tailwind CSS classes
-- Exports as default
-
-Use TypeScript with strict typing.\`
-
-// Optimized with structured output constraints
-const optimizedPrompt = \`You are a React component generator.
-
-Generate a TypeScript React component with:
-1. Props interface with Title (string) and OnClick (callback)
-2. Tailwind CSS styling with hover:scale-105 and active:scale-95
-3. Default export
-
-Output format:
-\\\`\\\`\\\`tsx
-// component code
-\\\`\\\`\\\`
-
-Example:
-interface ButtonProps { title: string; onClick: () => void }
-export default function Button({ title, onClick }: ButtonProps) {
-  return <button onClick={onClick} className="...">{title}</button>
-}\``
-
-  const useCases = {
-    code: {
-      label: "Code",
-      command: "/improve-the-ui",
-      analyzeLabel: "Analyzing button component",
-      intro: "I'll improve the primary button hover — easing the opacity transition and adding a motion-safe press scale.",
-      artifact: (
-        <TerminalEditBlock
-          file="components/ui/button.tsx"
-          startLine={12}
-          highlightLines={[19, 20, 21]}
-          code={agentCode}
-        />
-      ),
-      final: "Done — hover now eases to 90% opacity with a subtle press-in effect. Want me to apply the same pass to the secondary and ghost variants?",
-    },
-    email: {
-      label: "Email",
-      command: "/rewrite-email",
-      analyzeLabel: "Analyzing tone and structure",
-      intro: "The original email reads too passive. I'll restructure it with a clearer subject line and direct CTA to improve response rate.",
-      artifact: (
-        <TerminalEmailDraft
-          from="you@company.com"
-          to="client@acme.com"
-          subject="Proposal Follow-Up"
-          body={`Hi Alex,\n\nThanks for the great call earlier.\n\nAs discussed, I've attached the updated proposal reflecting your feedback on timeline and scope.\n\nKey changes:\n- Phase 1 delivery: Oct 15 \u2192 Oct 30\n- Added Q2 maintenance retainer\n- Removed legacy migration scope\n\nLet me know if you'd like to walk through it together.\n\nBest,\nJordan`}
-        />
-      ),
-      final: "Rewritten \u2014 127 \u2192 89 words, tone shifted from passive to direct/actionable. Estimated reply rate +35%.",
-    },
-    database: {
-      label: "Database",
-      command: "/migrate-schema",
-      analyzeLabel: "Analyzing migration plan",
-      intro: "The users table needs a timezone column and the existing preferences JSONB needs a migration path. Here's the affected data set:",
-      artifact: (
-        <TerminalJsTable
-          columns={[
-            { key: "table", header: "Table", width: "25%" },
-            { key: "action", header: "Action", width: "20%" },
-            { key: "status", header: "Status", width: "18%" },
-            { key: "rows", header: "Rows", align: "right" as const, width: "15%" },
-            { key: "eta", header: "ETA", align: "right" as const, width: "15%" },
-          ]}
-          data={[
-            { table: "users", action: "ADD COLUMN", status: "pending", rows: 12480, eta: "1.2s" },
-            { table: "users", action: "CREATE INDEX", status: "pending", rows: 12480, eta: "0.8s" },
-            { table: "preferences", action: "ALTER JSONB", status: "pending", rows: 8920, eta: "2.4s" },
-            { table: "audit_log", action: "ADD CONSTRAINT", status: "done", rows: 0, eta: "0.1s" },
-          ]}
-        />
-      ),
-      final: "Migration complete \u2014 1 column added, 1 index created, 1 JSONB migrated. 0 rows affected by constraint.",
-    },
-    prompt: {
-      label: "Prompt",
-      command: "/prompt-optimize",
-      analyzeLabel: "Analyzing prompt structure",
-      intro: "The original prompt lacks specificity. I'll add output formatting constraints and few-shot examples to improve reliability.",
-      artifact: (
-        <TerminalEditBlock
-          file="prompts/generate-component.ts"
-          startLine={1}
-          highlightLines={[13, 14, 15, 16, 17, 18]}
-          code={promptCode}
-        />
-      ),
-      final: "Done — prompt optimized with structured output format + 3 examples. Estimated quality improvement +40%.",
-    },
-    parallel: {
-      label: "Parallel",
-      command: "/run-pipeline",
-      analyzeLabel: "Executing parallel tasks",
-      intro: "Running the CI pipeline with parallel task execution. Lint, typecheck, test, and build will run concurrently where possible.",
-      artifact: <ParallelTasksRunner useCaseDep={useCaseDep} />,
-      final: "Pipeline complete — 4/4 tasks passed in 3.3s. All checks green.",
-    },
-  }
-
-  const current = useCases[useCase]
-
-  if (!started) {
-    return (
-      <div className="rounded-2xl border border-primary/20 bg-black/50 p-12 text-center">
-        <div className="inline-flex items-center gap-2 text-terminal-muted">
-          <TerminalThinkingIndicator label="Starting session" variant="blob" />
-        </div>
-      </div>
-    )
-  }
+  const [useCase, setUseCase] = useState<AgentSessionUseCase>("code")
 
   return (
     <div className="space-y-4 rounded-2xl border border-primary/20 bg-black/50 p-5 font-mono">
@@ -424,88 +189,62 @@ export default function Button({ title, onClick }: ButtonProps) {
       <Tabs
         value={useCase}
         onValueChange={(value) => {
-          if (!value) return
-          setUseCase(value as keyof typeof useCases)
-          setUseCaseDep((d) => d + 1)
+          if (value && value in agentSessionStreams) setUseCase(value as AgentSessionUseCase)
         }}
         aria-label="Agent session example"
       >
         <TabsList className="flex items-center gap-1 border-b border-terminal-border/30 pb-2 text-xs">
-          {(Object.keys(useCases) as Array<keyof typeof useCases>).map((uc) => (
+          {(Object.keys(agentSessionStreams) as AgentSessionUseCase[]).map((uc) => (
             <TabsTab
               key={uc}
               value={uc}
               className="rounded-md px-3 py-1 text-terminal-muted transition-colors hover:text-terminal-text focus-visible:outline focus-visible:outline-1 focus-visible:outline-terminal-primary aria-selected:bg-terminal-primary/20 aria-selected:text-terminal-primary"
             >
-              {useCases[uc].label}
+              {agentSessionStreams[uc].label}
             </TabsTab>
           ))}
         </TabsList>
       </Tabs>
 
-      <div className="flex items-center gap-2 border-b border-terminal-border/30 pb-1 text-xs text-terminal-muted">
+      <div className="flex items-center justify-between gap-2 border-b border-terminal-border/30 pb-1 text-xs text-terminal-muted">
         <span className="font-semibold text-terminal-primary">agent session</span>
+        <Link href="/docs/generative-ui" className="hover:text-terminal-primary">
+          generative UI →
+        </Link>
       </div>
 
-      <div className="space-y-3">
-        {showCommand && <TerminalMessage>{current.command}</TerminalMessage>}
-
-        {showIntro && (
-          <TerminalStreamText speed={85} mode="fade" onComplete={handleIntroComplete}>
-            {current.intro}
-          </TerminalStreamText>
-        )}
-
-        {showArtifact && current.artifact}
-
-        {showFinal && (
-          <TerminalStreamText speed={85} mode="fade" onComplete={handleFinalComplete}>
-            {current.final}
-          </TerminalStreamText>
-        )}
-      </div>
-
-      {showAnalyzing && (
-        <div className="border-t border-terminal-border/20 pt-2">
-          <TerminalThinkingIndicator label={current.analyzeLabel} variant="blob" tone="active" />
-        </div>
-      )}
+      {/* The whole session is generated: the agent streams JSON Patch lines
+          and the interface builds from them. */}
+      <AgentSessionPlayer session={agentSessionStreams[useCase]} />
     </div>
   )
 }
 
-const agentCode = `export function PrimaryButton({ children, className }: ButtonProps) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        "inline-flex items-center justify-center rounded-md",
-        "px-4 py-2 bg-[var(--terminal-white)]",
-        "text-[var(--terminal-bg)]",
-        "transition-[opacity,transform]",
-        "duration-150 ease-out",
-        "hover:opacity-90 active:scale-[0.98]",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  )
-}`
-
 function AgentSessionDemo() {
   const [demoStarted, setDemoStarted] = useState(false)
 
-  if (!demoStarted) {
-    return (
-      <div className="lg:col-span-2 space-y-4 rounded-2xl border border-primary/20 bg-black/50 p-5">
+  return (
+    <div className="lg:col-span-2 space-y-4 rounded-2xl border border-primary/20 bg-black/50 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-semibold text-foreground">Agent session</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Streaming transcript with thinking indicator, stream text, and edit block in a terminal-native layout.
+          <h3 className="text-lg font-semibold text-foreground">Agent session, generated</h3>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            The agent streams JSON Patch lines. Each one adds or changes a component from a catalog you control: the
+            status line says what it is doing and goes away when it is done, and an approval waits for you.
           </p>
         </div>
+        <Link
+          href="/docs/generative-ui"
+          className="rounded-lg border border-primary/30 px-3 py-1.5 text-xs font-mono text-primary transition-colors hover:bg-primary/10"
+        >
+          Generative UI docs
+        </Link>
+      </div>
+      {demoStarted ? (
+        <div className="font-mono">
+          <AgentSessionPlayer session={agentSessionStreams.code} showStream />
+        </div>
+      ) : (
         <button
           type="button"
           onClick={() => setDemoStarted(true)}
@@ -513,31 +252,7 @@ function AgentSessionDemo() {
         >
           Start demo session
         </button>
-      </div>
-    )
-  }
-
-  return (
-    <div className="lg:col-span-2 space-y-4 rounded-2xl border border-primary/20 bg-black/50 p-5 font-mono">
-      <div className="flex items-center gap-2 px-2 py-1 border-b border-terminal-border/30 text-xs text-terminal-muted">
-        <span className="text-terminal-primary font-semibold">agent session</span>
-      </div>
-      <TerminalSessionContent autoScroll streaming>
-        <TerminalMessage>/improve-the-ui</TerminalMessage>
-        <TerminalThinkingIndicator label="Thinking" />
-        <TerminalStreamText speed={60} mode="fade">
-          I'll improve the primary button hover — easing the opacity transition and adding a motion-safe press scale.
-        </TerminalStreamText>
-        <TerminalEditBlock
-          file="components/ui/button.tsx"
-          startLine={12}
-          highlightLines={[19, 20, 21]}
-          code={agentCode}
-        />
-        <TerminalStreamText speed={60} mode="fade">
-          Done — hover now eases to 90% opacity with a subtle press-in effect. Want me to apply the same pass to the secondary and ghost variants?
-        </TerminalStreamText>
-      </TerminalSessionContent>
+      )}
     </div>
   )
 }
@@ -657,6 +372,15 @@ export default function Home() {
               >
                 Examples
               </Link>
+              <Link
+                href="/docs/generative-ui"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                Generative UI
+              </Link>
+              <Link href="/about" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                About
+              </Link>
             </div>
             <div className="flex items-center gap-3">
               <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary" asChild>
@@ -706,11 +430,11 @@ export default function Home() {
 
               <div className="mx-auto max-w-3xl rounded-xl border border-primary/20 bg-black/40 px-5 py-4 text-sm text-muted-foreground">
                 Built for <span className="font-semibold text-foreground">React and Next.js apps in the browser</span>.
-                This is not the native OpenTUI project. The canonical Shadcn OpenTUI source is canadian-ai/shadcn-opentui.
-              </div>
-
-              <div className="mx-auto max-w-3xl text-left">
-                <OpenTUIRuntimeStatusCard />
+                This is not the native OpenTUI project. The canonical Shadcn OpenTUI source is canadian-ai/shadcn-opentui.{" "}
+                <Link href="/about" className="text-primary hover:underline">
+                  About the project and OpenTUI compatibility
+                </Link>
+                .
               </div>
 
               <div className="mx-auto w-full max-w-4xl text-left fade-in-up-delay-2">
@@ -1009,6 +733,9 @@ export default function Home() {
               <div className="flex items-center gap-6">
                 <Link href="/docs" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                   Documentation
+                </Link>
+                <Link href="/about" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  About
                 </Link>
                 <Link
                   href="https://github.com/canadian-ai/shadcn-opentui"
