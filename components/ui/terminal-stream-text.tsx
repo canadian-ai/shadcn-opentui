@@ -67,11 +67,16 @@ function TerminalStreamText({
     onCompleteRef.current = onComplete
   }, [onComplete])
 
-  // New text starts over.
+  // New text starts over. Text that only grew, like a reply still arriving
+  // from a model, keeps the words already shown and carries on from there.
+  const previousText = React.useRef(children)
   React.useEffect(() => {
+    const grew = children.startsWith(previousText.current)
+    previousText.current = children
+    if (grew) return
     countRef.current = 0
     setCount(0)
-  }, [tokens])
+  }, [children])
 
   React.useEffect(() => {
     if (!enabled) return
