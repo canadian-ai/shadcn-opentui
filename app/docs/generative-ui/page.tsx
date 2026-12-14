@@ -128,6 +128,17 @@ function propSummary(component: CatalogComponent) {
     .join(", ")
 }
 
+const specShape = `{
+  root: "session",          // the id of the top element
+  elements: {
+    session: {
+      type: "Stack",        // a component from your catalog
+      props: { gap: 1 },
+      children: ["ask"],    // ids of other elements
+    },
+  },
+}`
+
 export default function GenerativeUIPage() {
   const showcase = compileSpecStream((fixture.stream as string[]).join("\n")).spec
   const frames = fixture.frames as SerializedFrame[]
@@ -174,11 +185,13 @@ export default function GenerativeUIPage() {
       <section className="space-y-4">
         <h2 className="text-2xl font-semibold">The stream</h2>
         <p className="text-muted-foreground">
-          One JSON Patch (RFC 6902) per line, editing a flat spec:{" "}
-          <code>{"{ root, elements: { id: { type, props, children } } }"}</code>. It is the same shape json-render
-          uses, so a model or tool that already writes that format works here.
+          The agent sends one JSON Patch (RFC 6902) per line. Each patch edits a flat spec: a root id and a map of
+          elements.
         </p>
-        <CodeBlock code={stream} language="json" title="What the agent sends" showLineNumbers={false} />
+        <CodeBlock code={specShape} language="ts" title="The spec" showLineNumbers={false} />
+        <p className="text-muted-foreground">
+          It is the same shape json-render uses, so a model or tool that already writes that format works here.
+        </p>        <CodeBlock code={stream} language="json" title="What the agent sends" showLineNumbers={false} />
         <p className="text-muted-foreground">
           The <code>Status</code> element is why the session never sits on &quot;Thinking&quot;: the agent adds it,
           replaces its label as the work changes, and removes it when it is done.
