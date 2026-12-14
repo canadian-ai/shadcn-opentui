@@ -12,6 +12,8 @@
     "dev:web-runtime": "bun run build:web-runtime && bunx --bun http-server . -p 8090 -c-1",
     "lint": "bun --bun  next lint",
     "registry:build": "bun scripts/build-registry.mjs",
+    "openapi:build": "bun scripts/build-generative-ui-openapi.ts",
+    "openapi:check": "bun scripts/build-generative-ui-openapi.ts --check",
     "registry:check-boundaries": "bun scripts/check-registry-boundaries.mjs",
     "registry:health": "bun scripts/check-registry-health.mjs",
     "grammar:generate": "bunx antlr-ng -Dlanguage=TypeScript -o lib/opentui-codegen/generated --generate-visitor -- grammars/OpenTUIProgram.g4",

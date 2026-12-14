@@ -36,7 +36,7 @@ Let the agent build the session instead of printing text you parse. It streams J
 npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json
 ```
 
-The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`, Bun or Node 26.4+), with keyboard answers. Guide: /docs/generative-ui
+The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`, Bun or Node 26.4+), with keyboard answers. The agent endpoint (request, JSONL stream, one schema per component) is described in OpenAPI 3.1 at /openapi/generative-ui.json; `catalogOpenAPI(catalog)` (`/r/generative-ui-openapi.json`) builds the same for your own catalog. Guide: /docs/generative-ui
 
 ## Real OpenTUI frames (OpenTUI 0.9)
 

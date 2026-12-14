@@ -115,7 +115,7 @@ await consume(await fetch("/api/agent", { method: "POST", body: JSON.stringify({
 {"op":"remove","path":"/elements/status"}
 ```
 
-17 components ship in `terminalCatalog`: Stack, Panel, Message, Text, Markdown, Status, Code, EditBlock, Table, EmailDraft, Tasks, Progress, Approval, Select, Tabs, Input and Banner. Every element is checked against the catalog before it draws, and model text is never rendered as HTML. The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`). Guide: [opentui.canadian-ai.app/docs/generative-ui](https://opentui.canadian-ai.app/docs/generative-ui).
+17 components ship in `terminalCatalog`: Stack, Panel, Message, Text, Markdown, Status, Code, EditBlock, Table, EmailDraft, Tasks, Progress, Approval, Select, Tabs, Input and Banner. Every element is checked against the catalog before it draws, and model text is never rendered as HTML. The same stream draws in a real terminal with `OpenTUIGenerativeUI` (`/r/opentui-generative-ui.json`). The agent endpoint is described in OpenAPI 3.1 at [/openapi/generative-ui.json](https://opentui.canadian-ai.app/openapi/generative-ui.json), and `catalogOpenAPI(catalog)` (`/r/generative-ui-openapi.json`) builds one for your own catalog. Guide: [opentui.canadian-ai.app/docs/generative-ui](https://opentui.canadian-ai.app/docs/generative-ui).
 
 ## Let agents use the terminal (UI SDK)
 

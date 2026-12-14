@@ -243,6 +243,16 @@ const SHARED = [
     files: ['lib/opentui/generative-ui-opentui.ts'],
   },
   {
+    name: 'generative-ui-openapi',
+    type: 'registry:lib',
+    title: 'Generative UI OpenAPI',
+    description:
+      'Builds an OpenAPI 3.1 document for your agent endpoint from a catalog: the request, the JSONL patch stream and one schema per component. No dependencies.',
+    dependencies: [],
+    registryDependencies: ['generative-ui'],
+    files: ['lib/opentui/generative-ui-openapi.ts'],
+  },
+  {
     name: 'terminal-types',
     type: 'registry:lib',
     title: 'Terminal Types',

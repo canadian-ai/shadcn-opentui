@@ -69,6 +69,15 @@ export async function POST(request: Request) {
   return result.toTextStreamResponse()
 }`
 
+const openapi = `// app/api/agent/openapi/route.ts
+import { terminalCatalog } from "@/lib/opentui/generative-ui"
+import { catalogOpenAPI } from "@/lib/opentui/generative-ui-openapi"
+
+// Pass your own catalog and the spec follows it: one schema per component.
+export function GET() {
+  return Response.json(catalogOpenAPI(terminalCatalog, { path: "/api/agent" }))
+}`
+
 const custom = `import { defineCatalog, terminalCatalog } from "@/lib/opentui/generative-ui"
 import { TerminalGenerativeUI, type GenerativeUIComponentProps } from "@/components/ui/terminal-generative-ui"
 
@@ -207,6 +216,30 @@ export default function GenerativeUIPage() {
           of text. Without the AI SDK, send <code>catalogPrompt(terminalCatalog)</code> as the system prompt to any
           model and pipe the text it returns.
         </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-semibold">OpenAPI</h2>
+        <p className="text-muted-foreground">
+          The endpoint has an OpenAPI 3.1 description:{" "}
+          <a className="text-terminal-fg underline underline-offset-4" href="/openapi/generative-ui.json">
+            /openapi/generative-ui.json
+          </a>
+          . It covers the request (the prompt, the interface so far and what the person did), the JSONL response, and a
+          schema for the spec, a patch line, an action and each of the {components.length} components.
+        </p>
+        <p className="text-muted-foreground">
+          <code>catalogOpenAPI</code> builds the same document from any catalog, so a component you add shows up in
+          your spec without writing schema by hand. OpenAPI 3.1 has no way to describe the lines of a stream, so the
+          line schema is under <code>x-itemSchema</code>.
+        </p>
+        <CodeBlock code={openapi} language="ts" title="Serve the spec for your catalog" showLineNumbers={false} />
+        <CodeBlock
+          code="npx shadcn@latest add https://opentui.canadian-ai.app/r/generative-ui-openapi.json"
+          language="bash"
+          title="Install the generator"
+          showLineNumbers={false}
+        />
       </section>
 
       <section className="space-y-4">

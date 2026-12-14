@@ -75,6 +75,8 @@
     "install_opentui_renderer": "npx shadcn@latest add https://opentui.canadian-ai.app/r/opentui-generative-ui.json",
     "spec": "{ root, elements: { id: { type, props, children } } }",
     "system_prompt": "catalogPrompt(terminalCatalog) from lib/opentui/generative-ui.ts",
+    "openapi": "/openapi/generative-ui.json",
+    "install_openapi_generator": "npx shadcn@latest add https://opentui.canadian-ai.app/r/generative-ui-openapi.json",
     "components": [
       "Stack",
       "Panel",
