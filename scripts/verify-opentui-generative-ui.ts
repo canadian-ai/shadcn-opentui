@@ -16,6 +16,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const FIXTURE = join(ROOT, "test", "fixtures", "opentui-generative-ui.json")
 const WIDTH = 72
 const HEIGHT = 68
+// A frame is a still picture, so it can't reflow in the browser. The docs page
+// shows OpenTUI's own reflow by keeping one frame per width and letting CSS
+// pick the widest that fits the pane.
+const RESPONSIVE_WIDTHS = [40, 50, 60, 72, 96]
 
 function fail(message: string): never {
   throw new Error(message)
@@ -155,8 +159,33 @@ async function main() {
     await live.dispose()
   }
 
+  // The same interface at each width: text wraps and boxes follow the terminal.
+  const frames = []
+  for (const width of RESPONSIVE_WIDTHS) {
+    const probe = await testUtils.testRender(h(OpenTUIGenerativeUI, { spec, interactive: false }), { width, height: 160 })
+    let rows = 0
+    try {
+      await probe.renderOnce()
+      const lines = probe.captureCharFrame().replace(/\s+$/, "").split("\n")
+      rows = lines.length
+      for (const piece of ["plan.", "Run this migration on production?", "● Waiting for approval"]) {
+        if (!lines.join("\n").includes(piece)) fail(`At ${width} columns the frame is missing "${piece}":\n${lines.join("\n")}`)
+      }
+      if (!lines.some((line: string) => line.trimEnd().length === width && line.startsWith("┌"))) fail(`At ${width} columns no box spans the full width.`)
+    } finally {
+      await probe.dispose()
+    }
+    const sized = await testUtils.testRender(h(OpenTUIGenerativeUI, { spec, interactive: false }), { width, height: rows })
+    try {
+      await sized.renderOnce()
+      frames.push(serializeCapturedFrame(sized.captureSpans()))
+    } finally {
+      await sized.dispose()
+    }
+  }
+
   if (process.argv.includes("--write-fixture")) {
-    await writeFile(FIXTURE, `${JSON.stringify({ stream: showcaseStream, frame }, null, 2)}\n`)
+    await writeFile(FIXTURE, `${JSON.stringify({ stream: showcaseStream, frame, frames })}\n`)
     process.stdout.write(`Wrote ${FIXTURE}\n`)
   }
   process.stdout.write(`${text}\nVerified generative UI on real OpenTUI: ${Object.keys(spec.elements).length} elements, keyboard answers.\n`)

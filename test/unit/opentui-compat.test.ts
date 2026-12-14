@@ -39,6 +39,11 @@ describe("recorded streams", () => {
     const used = new Set(Object.values(spec.elements).map((element) => element.type))
     expect([...used].sort()).toEqual(Object.keys(terminalCatalog.components).sort())
     expect(fixture.frame.lines.length).toBeGreaterThan(40)
+    // One frame per width for the docs page: each is exactly its width, and narrower ones wrap onto more rows.
+    const widths = fixture.frames.map((frame) => frame.cols)
+    expect(widths).toEqual([...widths].sort((a, b) => a - b))
+    expect(widths.length).toBeGreaterThan(3)
+    expect(fixture.frames[0].rows).toBeGreaterThan(fixture.frames[fixture.frames.length - 1].rows)
   })
 
   it.each(Object.entries(agentSessionStreams))("%s: every line applies and the result matches the catalog", (_name, session) => {

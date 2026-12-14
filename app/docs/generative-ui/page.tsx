@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 import { Sparkles } from "lucide-react"
 import { CodeBlock } from "@/components/docs/code-block"
 import { GenerativeUIDemo } from "@/components/docs/generative-ui-demo"
-import { TerminalFrame } from "@/components/ui/terminal-frame"
 import { TerminalGenerativeUI } from "@/components/ui/terminal-generative-ui"
 import type { SerializedFrame } from "@/lib/opentui/captured-frame"
 import { compileSpecStream, terminalCatalog, type CatalogComponent } from "@/lib/opentui/generative-ui"
+import { ResponsiveTerminalFrame } from "@/components/docs/responsive-terminal-frame"
 import fixture from "@/test/fixtures/opentui-generative-ui.json"
 
 export const metadata: Metadata = {
@@ -130,7 +130,7 @@ function propSummary(component: CatalogComponent) {
 
 export default function GenerativeUIPage() {
   const showcase = compileSpecStream((fixture.stream as string[]).join("\n")).spec
-  const frame = fixture.frame as SerializedFrame
+  const frames = fixture.frames as SerializedFrame[]
   const components = Object.entries(terminalCatalog.components) as Array<[string, CatalogComponent]>
 
   return (
@@ -233,7 +233,9 @@ export default function GenerativeUIPage() {
           The same stream drives a real terminal. <code>OpenTUIGenerativeUI</code> draws every catalog component with
           native OpenTUI elements and answers from the keyboard: <kbd>y</kbd> and <kbd>n</kbd> for an approval, a
           number for a list. Below, one stream of {Object.keys(showcase.elements).length} elements: on the left the
-          browser renderer, on the right the frame real OpenTUI 0.9.17 drew in CI.
+          browser renderer, on the right the frame real OpenTUI 0.9.17 drew in CI. A frame is a still picture, so the page keeps one per
+          width ({frames.map((frame) => frame.cols).join(", ")} columns) and shows the widest that fits: resize the window and
+          OpenTUI's own wrapping and box widths follow.
         </p>
         <div className="grid gap-4 xl:grid-cols-2">
           <div className="min-w-0 rounded-lg border border-terminal-border bg-terminal-bg p-4">
@@ -241,11 +243,11 @@ export default function GenerativeUIPage() {
             <TerminalGenerativeUI spec={showcase} />
           </div>
           <div className="min-w-0 rounded-lg border border-border bg-zinc-950 p-4">
-            <p className="mb-3 text-xs font-medium text-muted-foreground">Terminal: OpenTUI 0.9.17, captured frame</p>
-            <TerminalFrame
-              frame={frame}
+            <p className="mb-3 text-xs font-medium text-muted-foreground">Terminal: OpenTUI 0.9.17, captured frames</p>
+            <ResponsiveTerminalFrame
+              id="genui-native-frames"
+              frames={frames}
               label="The same generated session drawn by OpenTUI: banner, message, edit block, table, task runner, approval and status"
-              className="max-w-full overflow-x-auto text-xs"
             />
           </div>
         </div>
