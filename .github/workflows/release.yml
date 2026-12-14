@@ -1,153 +1,133 @@
-name: Create Release
+name: Release
 
+# A release is cut when package.json on main names a version that has no tag
+# yet. To release: bump "version", add a "## <version>" section to
+# CHANGELOG.md, merge. Nothing is pushed to a branch and no one types a
+# version into a form.
 on:
   push:
-    tags:
-      - 'v*.*.*'
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release (e.g., v1.0.0)'
-        required: true
-        type: string
-      prerelease:
-        description: 'Mark as pre-release'
-        required: false
-        default: false
-        type: boolean
-  workflow_call:
-    inputs:
-      version:
-        description: 'Version to release (e.g., v1.0.0)'
-        required: true
-        type: string
-      prerelease:
-        description: 'Mark as pre-release'
-        required: false
-        default: false
-        type: boolean
+    branches: [main]
+    paths:
+      - package.json
+      - CHANGELOG.md
 
-permissions:
-  contents: write
+# Each job asks for what it needs. The default is nothing.
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
+  # Runs repository code (install, build), so it gets a read-only token and no
+  # way to publish. It hands files to the next job as an artifact.
+  build:
     runs-on: blacksmith-4vcpu-ubuntu-2404
-    
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      
-      - name: Setup Bun cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock*') }}
-          restore-keys: |
-            ${{ runner.os }}-bun-
-      
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      
-      - name: Build registry
-        run: bun run registry:build
-      
-      - name: Determine version
+          persist-credentials: false
+
+      - name: Is there a version to release?
         id: version
         run: |
-          if [ "${{ github.event_name }}" == "workflow_dispatch" ] || [ "${{ github.event_name }}" == "workflow_call" ]; then
-            VERSION="${{ inputs.version }}"
-          else
-            VERSION="${GITHUB_REF#refs/tags/}"
+          version=$(node -p "require('./package.json').version")
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::package.json version \"$version\" is not MAJOR.MINOR.PATCH."
+            exit 1
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "version_number=${VERSION#v}" >> $GITHUB_OUTPUT
-      
-      - name: Create tag for manual release
-        if: github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git tag -a ${{ steps.version.outputs.version }} -m "Release ${{ steps.version.outputs.version }}"
-          git push origin ${{ steps.version.outputs.version }}
-      
-      - name: Generate changelog
-        id: changelog
-        run: |
-          # Get the previous tag
-          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
-          
-          echo "## What's Changed" > CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          
-          if [ -n "$PREV_TAG" ]; then
-            echo "### Commits since $PREV_TAG" >> CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            git log ${PREV_TAG}..HEAD --pretty=format:"- %s (%h)" --no-merges >> CHANGELOG.md
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            echo "$tag is already released. Nothing to do." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "### Initial Release" >> CHANGELOG.md
-            echo "" >> CHANGELOG.md
-            git log --pretty=format:"- %s (%h)" --no-merges -20 >> CHANGELOG.md
+            echo "release=true" >> "$GITHUB_OUTPUT"
           fi
-          
-          echo "" >> CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          echo "## Registry Components" >> CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          echo "This release includes the following shadcn/ui compatible components:" >> CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          echo "| Component | Description |" >> CHANGELOG.md
-          echo "|-----------|-------------|" >> CHANGELOG.md
-          echo "| \`terminal\` | Terminal emulator component with theme support |" >> CHANGELOG.md
-          echo "| \`terminal-controls\` | Window control buttons (close, minimize, maximize) |" >> CHANGELOG.md
-          echo "| \`terminal-slider\` | Terminal-styled slider component |" >> CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          echo "## Installation" >> CHANGELOG.md
-          echo "" >> CHANGELOG.md
-          echo "\`\`\`bash" >> CHANGELOG.md
-          echo "npx shadcn@latest add https://opentui.dev/r/terminal.json" >> CHANGELOG.md
-          echo "\`\`\`" >> CHANGELOG.md
-      
-      - name: Create registry archive
-        run: |
-          cd public/registry
-          zip -r ../../registry-${{ steps.version.outputs.version }}.zip .
-          tar -czvf ../../registry-${{ steps.version.outputs.version }}.tar.gz .
-          cd ../..
-      
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: steps.version.outputs.release == 'true'
         with:
-          tag_name: ${{ steps.version.outputs.version }}
-          name: Release ${{ steps.version.outputs.version }}
-          body_path: CHANGELOG.md
-          draft: false
-          prerelease: ${{ inputs.prerelease == true || inputs.prerelease == 'true' }}
-          files: |
-            registry-${{ steps.version.outputs.version }}.zip
-            registry-${{ steps.version.outputs.version }}.tar.gz
-            public/registry/terminal.json
-            public/registry/terminal-controls.json
-            public/registry/terminal-slider.json
-            public/registry/manifest.json
-            public/registry/index.json
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      
-      - name: Summary
+          bun-version: 1.4.5
+
+      # No dependency cache here: a release build should not trust a cache
+      # that another workflow run could have written.
+      - name: Install dependencies
+        if: steps.version.outputs.release == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Build and check what ships
+        if: steps.version.outputs.release == 'true'
         run: |
-          echo "## Release Created" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Version:** ${{ steps.version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### Release Assets" >> $GITHUB_STEP_SUMMARY
-          echo "- \`registry-${{ steps.version.outputs.version }}.zip\`" >> $GITHUB_STEP_SUMMARY
-          echo "- \`registry-${{ steps.version.outputs.version }}.tar.gz\`" >> $GITHUB_STEP_SUMMARY
-          echo "- Individual component JSON files" >> $GITHUB_STEP_SUMMARY
+          bun run registry:check-boundaries
+          bun run registry:build
+          bun run registry:health
+          bun run openapi:check
+          if ! git diff --quiet -- public/registry ':(exclude)public/registry/manifest.json'; then
+            echo "::error::public/registry is out of date on main. Run 'bun run registry:build' and commit the result."
+            exit 1
+          fi
+
+      - name: Write notes and collect files
+        if: steps.version.outputs.release == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p dist
+          node scripts/release-notes.mjs "$TAG" > dist/notes.md
+          tar -czf "dist/registry-$TAG.tar.gz" -C public/registry .
+          cp public/openapi/generative-ui.json "dist/generative-ui-openapi-$TAG.json"
+          (cd dist && sha256sum "registry-$TAG.tar.gz" "generative-ui-openapi-$TAG.json" > SHA256SUMS.txt)
+          cat dist/notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.version.outputs.release == 'true'
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Holds the write token. It runs no repository code: it downloads the files
+  # the build made, signs where they came from, and publishes them.
+  publish:
+    needs: build
+    if: needs.build.outputs.release == 'true'
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    permissions:
+      contents: write # create the tag and the release
+      id-token: write # sign the provenance attestation
+      attestations: write # store it
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: dist
+
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist/registry-*.tar.gz
+            dist/generative-ui-openapi-*.json
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release create "$TAG" \
+            --target "$SHA" \
+            --title "$TAG" \
+            --notes-file dist/notes.md \
+            "dist/registry-$TAG.tar.gz" \
+            "dist/generative-ui-openapi-$TAG.json" \
+            dist/SHA256SUMS.txt
+          echo "Published $TAG" >> "$GITHUB_STEP_SUMMARY"

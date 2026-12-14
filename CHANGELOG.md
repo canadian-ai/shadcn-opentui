@@ -1,0 +1,16 @@
+# Changelog
+
+To release: set `version` in `package.json`, add a `## <version>` section here with a few lines on what changed, and merge to `main`. The Release workflow tags the commit, attaches the registry and the OpenAPI spec, and uses that section as the summary above the list of merged changes.
+
+## 0.2.0
+
+- **Generative UI.** An agent builds the session by streaming JSON Patch lines over a catalog of 17 terminal components. It draws in the browser with `TerminalGenerativeUI` and in a real terminal with `OpenTUIGenerativeUI`, from the same stream.
+- **OpenAPI.** The agent endpoint has an OpenAPI 3.1 description at `/openapi/generative-ui.json`, and `catalogOpenAPI(catalog)` builds one for your own catalog.
+- **Real OpenTUI frames.** `TerminalFrame` draws frames captured from OpenTUI 0.9.17 as plain DOM. 19 of OpenTUI's 22 React elements are captured in full; the table is on `/about`.
+- **Agent terminal.** Smooth streaming, a cursor that lines up with the text, and UI SDK support for the agent bridge.
+- **Registry.** Items pass shadcn Registry Health checks and are served from GitHub through jsDelivr, pinned to the deployed commit. The site moved to `opentui.canadian-ai.app`.
+- **Releases.** Automated from `package.json`, with checksums and build provenance.
+
+```bash
+npx shadcn@latest add https://opentui.canadian-ai.app/r/terminal-generative-ui.json
+```
