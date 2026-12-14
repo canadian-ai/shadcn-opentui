@@ -2,6 +2,11 @@
 
 To release: set `version` in `package.json`, add a `## <version>` section here with a few lines on what changed, and merge to `main`. The Release workflow tags the commit, attaches the registry and the OpenAPI spec, and uses that section as the summary above the list of merged changes.
 
+## 0.2.1
+
+- **Terminal colours install with the registry.** The `terminal` item now carries the 12 `--terminal-*` tokens, with light and dark values, so a fresh project gets the terminal palette. Before, only the site's own stylesheet defined them.
+- **CI.** The registry workflow checks `main` instead of pushing to it, and the pinned actions are updated.
+
 ## 0.2.0
 
 - **Generative UI.** An agent builds the session by streaming JSON Patch lines over a catalog of 17 terminal components. It draws in the browser with `TerminalGenerativeUI` and in a real terminal with `OpenTUIGenerativeUI`, from the same stream.
