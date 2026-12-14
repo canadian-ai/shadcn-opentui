@@ -1,0 +1,887 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shadcn OpenTUI generative UI agent endpoint",
+    "version": "1.0.0",
+    "description": "An agent that builds a terminal interface. It answers with JSONL: one JSON Patch (RFC 6902) per line, each adding or changing an element from the catalog. Lines that aren't a patch, unknown components and unknown props are dropped by the client."
+  },
+  "paths": {
+    "/api/agent": {
+      "post": {
+        "operationId": "streamInterface",
+        "summary": "Ask the agent, or tell it what the person did",
+        "description": "Streams the patches that build or update the interface. Read the body line by line and apply each patch as it arrives.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A stream of JSON Patch lines.",
+            "content": {
+              "application/jsonl": {
+                "description": "One SpecPatch per line.",
+                "schema": {
+                  "type": "string"
+                },
+                "x-itemSchema": {
+                  "$ref": "#/components/schemas/SpecPatch"
+                },
+                "example": "{\"op\":\"add\",\"path\":\"/root\",\"value\":\"session\"}\n{\"op\":\"add\",\"path\":\"/elements/session\",\"value\":{\"type\":\"Stack\",\"children\":[\"status\"]}}\n{\"op\":\"add\",\"path\":\"/elements/status\",\"value\":{\"type\":\"Status\",\"props\":{\"label\":\"Reading the schema\"}}}\n{\"op\":\"remove\",\"path\":\"/elements/status\"}"
+              },
+              "text/plain": {
+                "description": "The same lines as plain text, which is what most model SDKs stream.",
+                "schema": {
+                  "type": "string"
+                },
+                "x-itemSchema": {
+                  "$ref": "#/components/schemas/SpecPatch"
+                },
+                "example": "{\"op\":\"add\",\"path\":\"/root\",\"value\":\"session\"}\n{\"op\":\"add\",\"path\":\"/elements/session\",\"value\":{\"type\":\"Stack\",\"children\":[\"status\"]}}\n{\"op\":\"add\",\"path\":\"/elements/status\",\"value\":{\"type\":\"Status\",\"props\":{\"label\":\"Reading the schema\"}}}\n{\"op\":\"remove\",\"path\":\"/elements/status\"}"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StackElement": {
+        "type": "object",
+        "description": "Lays its children out one after another. Use it as the root of a session.",
+        "properties": {
+          "type": {
+            "const": "Stack"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "column",
+                  "row"
+                ],
+                "description": "defaults to column"
+              },
+              "gap": {
+                "type": "number",
+                "description": "space between children, 0 to 4"
+              }
+            },
+            "additionalProperties": false
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the elements inside this one, in order."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "PanelElement": {
+        "type": "object",
+        "description": "A bordered box with an optional title, to group related output.",
+        "properties": {
+          "type": {
+            "const": "Panel"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the elements inside this one, in order."
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "MessageElement": {
+        "type": "object",
+        "description": "What the person asked for: their command or request, shown after a prompt.",
+        "properties": {
+          "type": {
+            "const": "Message"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string",
+                "description": "defaults to \">\""
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "TextElement": {
+        "type": "object",
+        "description": "A paragraph from you. To stream a long one, add it short and replace /props/text as it grows.",
+        "properties": {
+          "type": {
+            "const": "Text"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "muted",
+                  "primary",
+                  "success",
+                  "warning",
+                  "error",
+                  "info"
+                ]
+              },
+              "bold": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "MarkdownElement": {
+        "type": "object",
+        "description": "Formatted prose: headings, lists, **bold**, `code`, links and fenced code.",
+        "properties": {
+          "type": {
+            "const": "Markdown"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "StatusElement": {
+        "type": "object",
+        "description": "What you are doing right now, with a working indicator. Keep one, update it, remove it when done.",
+        "properties": {
+          "type": {
+            "const": "Status"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "a short present-tense phrase, like \"Running the tests\""
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "active"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "CodeElement": {
+        "type": "object",
+        "description": "A block of code or command output with line numbers.",
+        "properties": {
+          "type": {
+            "const": "Code"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string",
+                "description": "a file name or caption"
+              },
+              "startLine": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "EditBlockElement": {
+        "type": "object",
+        "description": "An edit you made to a file: the new code, with the lines you added highlighted.",
+        "properties": {
+          "type": {
+            "const": "EditBlock"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "startLine": {
+                "type": "number",
+                "description": "line number of the first line of code"
+              },
+              "highlightLines": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "description": "line numbers you added or changed"
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { lineNumber: number, content: string }"
+                },
+                "description": "lines you removed"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "code"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "TableElement": {
+        "type": "object",
+        "description": "Rows of data with named columns.",
+        "properties": {
+          "type": {
+            "const": "Table"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { key: string, header: string, align?: \"left\" | \"center\" | \"right\", width?: string }"
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { [key]: string | number }"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "columns",
+              "rows"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "EmailDraftElement": {
+        "type": "object",
+        "description": "An email you drafted for the person to review.",
+        "properties": {
+          "type": {
+            "const": "EmailDraft"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "subject",
+              "body"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "TasksElement": {
+        "type": "object",
+        "description": "Several jobs running at once. Replace a task's status and progress as it moves.",
+        "properties": {
+          "type": {
+            "const": "Tasks"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { id: string, label: string, status: \"pending\" | \"running\" | \"success\" | \"error\", progress?: number, duration?: string }"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "tasks"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "ProgressElement": {
+        "type": "object",
+        "description": "One long job with a known amount done.",
+        "properties": {
+          "type": {
+            "const": "Progress"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number",
+                "description": "0 to 100"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovalElement": {
+        "type": "object",
+        "description": "Asks the person to approve or decline before you go on. Required before destructive or production changes.",
+        "properties": {
+          "type": {
+            "const": "Approval"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "the question, in plain words"
+              },
+              "detail": {
+                "type": "string",
+                "description": "what will happen if they approve"
+              },
+              "confirmLabel": {
+                "type": "string"
+              },
+              "declineLabel": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "danger"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "title"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false,
+        "x-actions": [
+          "approve",
+          "decline"
+        ]
+      },
+      "SelectElement": {
+        "type": "object",
+        "description": "Asks the person to pick one option from a short list.",
+        "properties": {
+          "type": {
+            "const": "Select"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { value: string, label: string, description?: string }"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "options"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false,
+        "x-actions": [
+          "select"
+        ]
+      },
+      "TabsElement": {
+        "type": "object",
+        "description": "Asks the person to switch between a few views or modes, laid out in a row.",
+        "properties": {
+          "type": {
+            "const": "Tabs"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Fields: { value: string, label: string }"
+                }
+              },
+              "value": {
+                "type": "string",
+                "description": "the option that starts selected"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "options"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false,
+        "x-actions": [
+          "select"
+        ]
+      },
+      "InputElement": {
+        "type": "object",
+        "description": "Asks the person for text: one line, or several with multiline.",
+        "properties": {
+          "type": {
+            "const": "Input"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "placeholder": {
+                "type": "string"
+              },
+              "submitLabel": {
+                "type": "string"
+              },
+              "multiline": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "label"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false,
+        "x-actions": [
+          "submit"
+        ]
+      },
+      "BannerElement": {
+        "type": "object",
+        "description": "A few words in very large type, for a title or a result worth celebrating.",
+        "properties": {
+          "type": {
+            "const": "Banner"
+          },
+          "props": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "keep it under 12 characters"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "muted",
+                  "primary",
+                  "success",
+                  "warning",
+                  "error",
+                  "info"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "props"
+        ],
+        "additionalProperties": false
+      },
+      "Element": {
+        "description": "One piece of the interface: a component from the catalog, its props and, for a container, its children.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StackElement"
+          },
+          {
+            "$ref": "#/components/schemas/PanelElement"
+          },
+          {
+            "$ref": "#/components/schemas/MessageElement"
+          },
+          {
+            "$ref": "#/components/schemas/TextElement"
+          },
+          {
+            "$ref": "#/components/schemas/MarkdownElement"
+          },
+          {
+            "$ref": "#/components/schemas/StatusElement"
+          },
+          {
+            "$ref": "#/components/schemas/CodeElement"
+          },
+          {
+            "$ref": "#/components/schemas/EditBlockElement"
+          },
+          {
+            "$ref": "#/components/schemas/TableElement"
+          },
+          {
+            "$ref": "#/components/schemas/EmailDraftElement"
+          },
+          {
+            "$ref": "#/components/schemas/TasksElement"
+          },
+          {
+            "$ref": "#/components/schemas/ProgressElement"
+          },
+          {
+            "$ref": "#/components/schemas/ApprovalElement"
+          },
+          {
+            "$ref": "#/components/schemas/SelectElement"
+          },
+          {
+            "$ref": "#/components/schemas/TabsElement"
+          },
+          {
+            "$ref": "#/components/schemas/InputElement"
+          },
+          {
+            "$ref": "#/components/schemas/BannerElement"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "Stack": "#/components/schemas/StackElement",
+            "Panel": "#/components/schemas/PanelElement",
+            "Message": "#/components/schemas/MessageElement",
+            "Text": "#/components/schemas/TextElement",
+            "Markdown": "#/components/schemas/MarkdownElement",
+            "Status": "#/components/schemas/StatusElement",
+            "Code": "#/components/schemas/CodeElement",
+            "EditBlock": "#/components/schemas/EditBlockElement",
+            "Table": "#/components/schemas/TableElement",
+            "EmailDraft": "#/components/schemas/EmailDraftElement",
+            "Tasks": "#/components/schemas/TasksElement",
+            "Progress": "#/components/schemas/ProgressElement",
+            "Approval": "#/components/schemas/ApprovalElement",
+            "Select": "#/components/schemas/SelectElement",
+            "Tabs": "#/components/schemas/TabsElement",
+            "Input": "#/components/schemas/InputElement",
+            "Banner": "#/components/schemas/BannerElement"
+          }
+        }
+      },
+      "Spec": {
+        "type": "object",
+        "description": "The interface so far: a flat map of elements and the id of the one at the top.",
+        "properties": {
+          "root": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id of the top element, or null before the first line arrives."
+          },
+          "elements": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Element"
+            }
+          }
+        },
+        "required": [
+          "root",
+          "elements"
+        ]
+      },
+      "SpecPatch": {
+        "description": "One line of the stream: a JSON Patch operation (RFC 6902) that edits the spec.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(root$|elements/.+)",
+                "description": "A JSON Pointer into the spec: \"/root\", \"/elements/<id>\" or deeper, like \"/elements/<id>/props/label\"."
+              },
+              "value": {
+                "description": "An Element at \"/elements/<id>\", an id at \"/root\", otherwise the value at that path."
+              }
+            },
+            "required": [
+              "op",
+              "path",
+              "value"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "op": {
+                "const": "remove"
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(root$|elements/.+)",
+                "description": "A JSON Pointer into the spec: \"/root\", \"/elements/<id>\" or deeper, like \"/elements/<id>/props/label\"."
+              }
+            },
+            "required": [
+              "op",
+              "path"
+            ]
+          }
+        ]
+      },
+      "Action": {
+        "type": "object",
+        "description": "What the person did on a generated element: approved, picked or typed something.",
+        "properties": {
+          "elementId": {
+            "type": "string",
+            "description": "The id of the element they acted on."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Approval",
+              "Select",
+              "Tabs",
+              "Input"
+            ],
+            "description": "The component."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "decline",
+              "select",
+              "submit"
+            ],
+            "description": "The action."
+          },
+          "value": {
+            "type": "string",
+            "description": "What came with it: the option picked or the text typed."
+          }
+        },
+        "required": [
+          "elementId",
+          "type",
+          "action"
+        ]
+      },
+      "AgentRequest": {
+        "type": "object",
+        "description": "One turn: a request from the person, or an action they took, with the interface so far.",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "What the person asked for. Empty when the turn is an action."
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Spec",
+            "description": "The interface so far, so the agent keeps editing it rather than starting over."
+          },
+          "action": {
+            "$ref": "#/components/schemas/Action"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      }
+    }
+  }
+}

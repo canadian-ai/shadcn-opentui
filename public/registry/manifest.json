@@ -14,6 +14,7 @@
   "shared": [
     "generative-ui",
     "opentui-generative-ui",
+    "generative-ui-openapi",
     "terminal-types",
     "terminal-themes",
     "terminal-renderers",
@@ -34,5 +35,5 @@
     "cli-app-builder",
     "cli-plugin"
   ],
-  "generatedAt": "2026-12-13T23:57:47.333Z"
+  "generatedAt": "2026-12-14T18:39:24.995Z"
 }
