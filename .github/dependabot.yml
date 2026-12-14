@@ -1,0 +1,13 @@
+# Workflows pin every action to a commit. This keeps those pins current: one
+# grouped pull request a week, which a person reviews before it merges.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
