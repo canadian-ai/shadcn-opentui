@@ -165,7 +165,9 @@ async function createProject({ namespace, registryUrl }) {
         registries: { [namespace]: registryUrl },
       })
     ),
-    writeFile(join(directory, 'app/globals.css'), ''),
+    // A Tailwind project's stylesheet is never empty. The CLI crashes writing
+    // cssVars into an empty file, which no real install would have.
+    writeFile(join(directory, 'app/globals.css'), '@import "tailwindcss";\n'),
     writeFile(join(directory, 'package.json'), JSON.stringify({ private: true })),
     writeFile(
       join(directory, 'tsconfig.json'),

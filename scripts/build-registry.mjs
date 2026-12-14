@@ -23,6 +23,55 @@ const REGISTRY_CONFIG = {
 const REGISTRY_SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 const REGISTRY_ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 
+// The colours every component is written against (text-terminal-primary,
+// bg-terminal-bg, ...). They ship with the `terminal` item, which every other
+// item depends on, so a fresh project gets them: without the theme entries
+// Tailwind doesn't generate those classes at all.
+const TERMINAL_CSS_VARS = {
+  theme: {
+    'color-terminal-bg': 'var(--terminal-bg)',
+    'color-terminal-text': 'var(--terminal-text)',
+    'color-terminal-primary': 'var(--terminal-primary)',
+    'color-terminal-muted': 'var(--terminal-muted)',
+    'color-terminal-success': 'var(--terminal-success)',
+    'color-terminal-error': 'var(--terminal-error)',
+    'color-terminal-warning': 'var(--terminal-warning)',
+    'color-terminal-info': 'var(--terminal-info)',
+    'color-terminal-border': 'var(--terminal-border)',
+    'color-terminal-cursor': 'var(--terminal-cursor)',
+    'color-terminal-highlight-bg': 'var(--terminal-highlight-bg)',
+    'color-terminal-shadow': 'var(--terminal-shadow)',
+  },
+  light: {
+    'terminal-bg': '#ffffff',
+    'terminal-text': '#1f2328',
+    'terminal-primary': '#0969da',
+    'terminal-muted': '#656d76',
+    'terminal-success': '#1a7f37',
+    'terminal-error': '#cf222e',
+    'terminal-warning': '#9a6700',
+    'terminal-info': '#0969da',
+    'terminal-border': '#d0d7de',
+    'terminal-cursor': '#1f2328',
+    'terminal-highlight-bg': '#0969da22',
+    'terminal-shadow': '#1f232812',
+  },
+  dark: {
+    'terminal-bg': 'oklch(0 0 0)',
+    'terminal-text': 'oklch(0.75 0.18 160)',
+    'terminal-primary': 'oklch(0.75 0.18 160)',
+    'terminal-muted': 'oklch(0.75 0.18 160 / 0.6)',
+    'terminal-success': 'oklch(0.72 0.22 160)',
+    'terminal-error': 'oklch(0.577 0.245 27.325)',
+    'terminal-warning': 'oklch(0.7 0.2 80)',
+    'terminal-info': 'oklch(0.7 0.2 200)',
+    'terminal-border': 'oklch(0.75 0.18 160 / 0.2)',
+    'terminal-cursor': 'oklch(0.75 0.18 160)',
+    'terminal-highlight-bg': 'oklch(0.75 0.18 160 / 0.2)',
+    'terminal-shadow': 'oklch(0.75 0.18 160 / 0.1)',
+  },
+}
+
 // Components to include in the registry
 const COMPONENTS = [
   {
@@ -32,6 +81,7 @@ const COMPONENTS = [
     description: 'A fully featured terminal emulator component with command history, autocomplete, and theming.',
     dependencies: ['@ui-sdk/core@0.1.0-beta.24', '@ui-sdk/react@0.1.0-beta.24', 'lucide-react', 'tailwind-merge', 'clsx', 'tailwindcss-animate', 'tailwindcss'],
     registryDependencies: ['utils', 'terminal-types', 'terminal-themes', 'terminal-renderers', 'terminal-theme-selector'],
+    cssVars: TERMINAL_CSS_VARS,
     tailwind: {
       config: {
         theme: {
@@ -473,6 +523,7 @@ function generateRegistryItem(component) {
     dependencies: component.dependencies,
     registryDependencies: (component.registryDependencies ?? []).map(resolveRegistryDependency),
     tailwind: component.tailwind,
+    cssVars: component.cssVars,
     css: component.css,
     files,
   }
