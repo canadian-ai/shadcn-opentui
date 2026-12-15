@@ -174,7 +174,7 @@ export function padString(str: string, length: number, align: "left" | "center" 
 }
 
 export function stripAnsi(str: string): string {
-  // eslint-disable-next-line no-control-regex
+   
   return str.replace(/\x1b\[[0-9;]*m/g, "")
 }
 
@@ -254,7 +254,6 @@ export function renderProgressBar(options: ProgressOptions, theme: PluginTheme =
     label = "",
     showPercentage = true,
     showValue = false,
-    showETA = false,
     barWidth = 30,
     barStyle = "block",
   } = options
@@ -266,7 +265,6 @@ export function renderProgressBar(options: ProgressOptions, theme: PluginTheme =
   let bar: string
   switch (barStyle) {
     case "gradient":
-      const gradientChars = ["░", "▒", "▓", "█"]
       bar = ""
       for (let i = 0; i < barWidth; i++) {
         const pos = (i / barWidth) * 100

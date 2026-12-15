@@ -95,7 +95,7 @@ class CLIAppInstanceImpl implements CLIAppInstance {
     
     try {
       this.renderInstance?.unmount()
-    } catch (err) {
+    } catch {
       // Ignore unmount errors
     }
     

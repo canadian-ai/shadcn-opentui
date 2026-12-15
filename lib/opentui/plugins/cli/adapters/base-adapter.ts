@@ -121,7 +121,7 @@ export abstract class BaseCLIAdapter implements ICLIAdapter {
   /**
    * Transform props for version compatibility
    */
-  transformProps?(props: Record<string, unknown>, targetVersion: string): Record<string, unknown> {
+  transformProps?(props: Record<string, unknown>, _targetVersion: string): Record<string, unknown> {
     // Default: no transformation
     return props
   }

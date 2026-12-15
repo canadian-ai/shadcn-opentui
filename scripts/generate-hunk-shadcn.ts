@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync, existsSync } from "fs"
-import { resolve, dirname } from "path"
+import { readFileSync, writeFileSync } from "fs"
+import { resolve } from "path"
 import { parseHunkFile } from "../lib/opentui-codegen/parse-hunk"
 import { resolveAllHunkFiles } from "../lib/opentui-codegen/hunk-source"
 import { generateHunkReviewPage } from "../lib/opentui-codegen/generate-shadcn"

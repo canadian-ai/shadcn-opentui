@@ -40,7 +40,7 @@ class ProgressManager {
     return state
   }
 
-  update(id: string, current: number, options?: Partial<ProgressOptions>) {
+  update(id: string, current: number, _options?: Partial<ProgressOptions>) {
     const bar = this.bars.get(id)
     if (!bar) return
 
@@ -171,7 +171,7 @@ export function createProgressPlugin(pluginOptions: ProgressPluginOptions = {}):
           }
 
           const id = `progress-${Date.now()}`
-          const bar = progressManager.create(id, total, label)
+          progressManager.create(id, total, label)
 
           // Initial render
           context.addLine(
@@ -300,7 +300,6 @@ export function createProgressPlugin(pluginOptions: ProgressPluginOptions = {}):
 
           // Animate all bars
           return new Promise<void>((resolve) => {
-            const completed = 0
             let lastTime = Date.now()
 
             const animate = () => {
@@ -310,7 +309,7 @@ export function createProgressPlugin(pluginOptions: ProgressPluginOptions = {}):
 
               let allDone = true
 
-              bars.forEach((bar, index) => {
+              bars.forEach((bar) => {
                 if (bar.current < bar.total) {
                   allDone = false
                   bar.current = Math.min(bar.total, bar.current + (bar.speed / 1000) * delta)

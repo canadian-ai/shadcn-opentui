@@ -8,7 +8,7 @@ import type {
   CLITerminalBridge,
   CLIRenderInstance,
 } from "../types"
-import { BaseCLIAdapter, BaseRenderInstance, generateId } from "./base-adapter"
+import { BaseCLIAdapter, BaseRenderInstance } from "./base-adapter"
 
 /**
  * Configuration options for the Ink adapter
@@ -309,7 +309,7 @@ export class InkAdapter extends BaseCLIAdapter {
    */
   createComponentWrapper<P extends Record<string, unknown>>(
     InkComponent: React.ComponentType<P>,
-    bridge: CLITerminalBridge
+    _bridge: CLITerminalBridge
   ): React.ComponentType<P> {
     // This would wrap the Ink component with OpenTUI integration
     // In a full implementation, this would:

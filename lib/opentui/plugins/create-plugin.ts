@@ -146,7 +146,7 @@ export const exampleGreetingPlugin = createPlugin()
   .command("goodbye", "Say goodbye", (args, ctx) => {
     ctx.addLine("Goodbye! See you soon! 👋", "success")
   })
-  .onInit((ctx) => {
+  .onInit(() => {
     console.log("Greeting plugin initialized")
   })
   .build()

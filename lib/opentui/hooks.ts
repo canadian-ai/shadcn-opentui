@@ -206,6 +206,8 @@ export const useCommand = (command: TerminalCommand, deps: unknown[] = []) => {
 
     runtime.registerCommand(command)
     return () => runtime.unregisterCommand(command.name)
+    // The caller says when the command changes, through deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runtime, ...deps])
 }
 
