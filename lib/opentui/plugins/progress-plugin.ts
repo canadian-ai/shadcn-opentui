@@ -1,9 +1,12 @@
 // OpenTUI Animated Progress Bar Plugin
 // Smooth, animated progress bars with adaptive rendering
 
-import type { OpenTUIPluginDefinition, ProgressOptions, ProgressState } from "./types"
+import type { OpenTUIPluginDefinition, ProgressOptions, ProgressState, SpinnerOptions } from "./types"
 import type { OpenTUIRuntimeContext } from "../types"
 import { renderProgressBar, SpinnerController, formatDuration, SPINNER_FRAMES } from "./utils"
+
+const isSpinnerStyle = (value: string | undefined): value is NonNullable<SpinnerOptions["style"]> =>
+  value !== undefined && Object.hasOwn(SPINNER_FRAMES, value)
 
 export interface ProgressPluginOptions {
   defaultStyle?: "block" | "line" | "dots" | "arrow" | "gradient"
@@ -228,12 +231,15 @@ export function createProgressPlugin(pluginOptions: ProgressPluginOptions = {}):
         aliases: ["spin", "wait"],
         category: "ui",
         handler: async (args: string[], context: OpenTUIRuntimeContext) => {
-          let style: keyof typeof SPINNER_FRAMES = "dots"
+          let style: NonNullable<SpinnerOptions["style"]> = "dots"
           let text = "Loading..."
           let duration = 3000
 
           for (const arg of args) {
-            if (arg.startsWith("--style=")) style = arg.split("=")[1] as typeof style
+            if (arg.startsWith("--style=")) {
+              const requested = arg.split("=")[1]
+              if (isSpinnerStyle(requested)) style = requested
+            }
             else if (arg.startsWith("--duration=")) duration = Number.parseInt(arg.split("=")[1], 10)
             else if (!arg.startsWith("--")) text = arg
           }

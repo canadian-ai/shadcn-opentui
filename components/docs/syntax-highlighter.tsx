@@ -3,11 +3,11 @@
 import type React from "react"
 import { useId, useState, useSyncExternalStore } from "react"
 
-import { Highlight, type Language } from "prism-react-renderer"
+import { Highlight, type Language, type PrismTheme } from "prism-react-renderer"
 import { cn } from "@/lib/utils"
 
 // Custom terminal-inspired theme matching the site's emerald aesthetic
-const terminalTheme = {
+const terminalTheme: PrismTheme = {
   plain: {
     color: "#e2e8f0",
     backgroundColor: "transparent",

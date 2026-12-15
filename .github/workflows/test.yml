@@ -33,6 +33,10 @@ jobs:
       - name: Generate ANTLR parser
         run: bun run grammar:generate
 
+      # Vercel builds skip type errors (next.config.mjs), so this is the gate.
+      - name: Type-check
+        run: bun run typecheck
+
       - run: bun vitest run
 
       - name: Render with real OpenTUI

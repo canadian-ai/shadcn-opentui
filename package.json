@@ -11,6 +11,7 @@
     "build:web-runtime": "bun run --cwd packages/web-core build && bun run --cwd packages/web-renderer build && bun run --cwd packages/web-react build && mkdir -p public/opentui && cp packages/web-core/dist/main.wasm public/opentui/main.wasm",
     "dev:web-runtime": "bun run build:web-runtime && bunx --bun http-server . -p 8090 -c-1",
     "lint": "bun --bun  next lint",
+    "typecheck": "tsc --noEmit",
     "registry:build": "bun scripts/build-registry.mjs",
     "openapi:build": "bun scripts/build-generative-ui-openapi.ts",
     "openapi:check": "bun scripts/build-generative-ui-openapi.ts --check",
@@ -31,7 +32,7 @@
     "test:integration": "bun vitest run --config vitest.integration.config.ts",
     "test:integration:update": "UPDATE_SNAPSHOTS=1 bun vitest run --config vitest.integration.config.ts",
     "test:perf": "bun vitest bench test/perf/*.bench.ts",
-    "test:ci": "bun vitest run --reporter=dot && bun run test:opentui && bun vitest run --config vitest.integration.config.ts --reporter=dot"
+    "test:ci": "bun run typecheck && bun vitest run --reporter=dot && bun run test:opentui && bun vitest run --config vitest.integration.config.ts --reporter=dot"
   },
   "dependencies": {
     "@opentui/core": "^0.9.17",
