@@ -2,6 +2,12 @@
 
 To release: set `version` in `package.json`, add a `## <version>` section here with a few lines on what changed, and merge to `main`. The Release workflow tags the commit, attaches the registry and the OpenAPI spec, and uses that section as the summary above the list of merged changes.
 
+## 0.2.2
+
+- **CLI bridge input works.** `createCLITerminalBridge` now returns the extended bridge, so a CLI app waiting on `requestInput` gets the keys it is sent. Before, its key handling was unreachable and input never resolved.
+- **Plugin fixes.** `spinner --style=<unknown>` keeps the default style instead of throwing, and the table plugin sorts numbers numerically.
+- **Type-check and lint in CI.** Both run in the required check, and the code they flagged is fixed or removed.
+
 ## 0.2.1
 
 - **Terminal colours install with the registry.** The `terminal` item now carries the 12 `--terminal-*` tokens, with light and dark values, so a fresh project gets the terminal palette. Before, only the site's own stylesheet defined them.
