@@ -1,4 +1,13 @@
-export type OpenTUIIrValue = string | number | boolean | OpenTUIIrNode[] | Record<string, unknown> | undefined
+/** A prop value as the parsers produce it: literals, nodes, arrays and plain objects. */
+export type OpenTUIIrValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | OpenTUIIrNode
+  | OpenTUIIrValue[]
+  | { [key: string]: OpenTUIIrValue }
 
 export type OpenTUIIrNodeKind = "box" | "text" | "scrollbox" | "fileNav" | "diffView" | "reviewStream" | "unknown"
 

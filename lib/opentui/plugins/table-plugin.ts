@@ -5,6 +5,15 @@ import type { OpenTUIPluginDefinition, TableOptions, TableColumn, TableData } fr
 import type { OpenTUIRuntimeContext } from "../types"
 import { THEMES, padString, formatValue, calculateColumnWidths, truncate } from "./utils"
 
+
+/** Numbers sort numerically; everything else by its text. Empty cells sort first. */
+function compareCells(a: unknown, b: unknown): number {
+  if (typeof a === "number" && typeof b === "number") return a - b
+  const left = a == null ? "" : String(a)
+  const right = b == null ? "" : String(b)
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
 export interface TablePluginOptions {
   defaultStyle?: "minimal" | "rounded" | "double" | "heavy" | "ascii"
   maxWidth?: number
@@ -69,11 +78,8 @@ export function createTablePlugin(pluginOptions: TablePluginOptions = {}): OpenT
     let sortedRows = [...rows]
     if (sortBy) {
       sortedRows.sort((a, b) => {
-        const aVal = a[sortBy]
-        const bVal = b[sortBy]
-        if (aVal < bVal) return sortOrder === "asc" ? -1 : 1
-        if (aVal > bVal) return sortOrder === "asc" ? 1 : -1
-        return 0
+        const order = compareCells(a[sortBy], b[sortBy])
+        return sortOrder === "asc" ? order : -order
       })
     }
 

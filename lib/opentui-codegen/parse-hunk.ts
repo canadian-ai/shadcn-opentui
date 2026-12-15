@@ -1,10 +1,10 @@
 import { readFileSync } from "fs"
-import { Project, SyntaxKind, type JsxElement, type JsxSelfClosingElement } from "ts-morph"
-import type { OpenTUIIrNode, OpenTUIIrProgram } from "./ir"
+import { Project, SyntaxKind, type JsxAttribute, type JsxElement, type JsxSelfClosingElement } from "ts-morph"
+import type { OpenTUIIrNode, OpenTUIIrProgram, OpenTUIIrValue } from "./ir"
 
 const OPEN_TUI_PRIMITIVES = new Set(["box", "text", "scrollbox"])
 
-function extractJsxAttributeValue(attr: any): unknown {
+function extractJsxAttributeValue(attr: JsxAttribute): OpenTUIIrValue {
   const initializer = attr.getInitializer()
   if (!initializer) return true
 
@@ -87,7 +87,7 @@ function parseJsxNode(element: JsxElement): OpenTUIIrNode {
   const opening = element.getOpeningElement()
   const tagText = opening.getTagNameNode().getText()
 
-  const props: Record<string, unknown> = {}
+  const props: Record<string, OpenTUIIrValue> = {}
   for (const attr of opening.getAttributes()) {
     if (attr.isKind(SyntaxKind.JsxAttribute)) {
       props[attr.getNameNode().getText()] = extractJsxAttributeValue(attr)
@@ -115,7 +115,7 @@ function parseJsxNode(element: JsxElement): OpenTUIIrNode {
 function parseJsxSelfClosing(element: JsxSelfClosingElement): OpenTUIIrNode {
   const tagText = element.getTagNameNode().getText()
 
-  const props: Record<string, unknown> = {}
+  const props: Record<string, OpenTUIIrValue> = {}
   for (const attr of element.getAttributes()) {
     if (attr.isKind(SyntaxKind.JsxAttribute)) {
       props[attr.getNameNode().getText()] = extractJsxAttributeValue(attr)

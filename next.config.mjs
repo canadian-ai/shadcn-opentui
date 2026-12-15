@@ -18,6 +18,9 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Type errors fail the "test" check that main requires (bun run typecheck).
+  // Builds skip them because the ANTLR parser the DSL code imports is
+  // generated in CI and not committed.
   typescript: {
     ignoreBuildErrors: true,
   },

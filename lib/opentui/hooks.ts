@@ -141,7 +141,7 @@ export const useUIComponent = () => {
         type: "form",
         props: { fields },
         active: true,
-        onComplete: onSubmit,
+        onComplete: onSubmit ? (result) => onSubmit(result as Record<string, unknown>) : undefined,
       })
     },
     [runtime],
