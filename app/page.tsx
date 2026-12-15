@@ -286,59 +286,6 @@ function StatItem({ value, label }: { value: string; label: string }) {
   )
 }
 
-function RegistrySetupBlock() {
-  const [activeStep, setActiveStep] = useState(0)
-
-  const steps = [
-    {
-      title: "Initialize shadcn with the Shadcn OpenTUI registry",
-      command: "bunx shadcn@latest init -r https://opentui.canadian-ai.app/api/registry",
-      description: "Set up shadcn/ui with the independent Shadcn OpenTUI registry.",
-    },
-    {
-      title: "Add terminal component",
-      command: "bunx shadcn@latest add terminal",
-      description: "Install the main shadcn terminal component.",
-    },
-    {
-      title: "Explore codegen direction",
-      command: "open lib/opentui-codegen/README.md",
-      description: "Review the OpenTUI-to-shadcn generator scaffold and Hunk validation target.",
-    },
-  ]
-
-  return (
-    <div className="space-y-4">
-      <div className="flex gap-2">
-        {steps.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveStep(i)}
-            className={`px-3 py-1.5 text-xs font-mono rounded transition-all ${
-              activeStep === i
-                ? "bg-primary text-primary-foreground"
-                : "bg-black/40 text-primary/60 hover:text-primary border border-primary/20"
-            }`}
-          >
-            Step {i + 1}
-          </button>
-        ))}
-      </div>
-
-      <div className="bg-black/60 border border-primary/30 rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-primary/20 flex items-center justify-between">
-          <span className="text-sm text-primary font-medium">{steps[activeStep].title}</span>
-          <CopyButton text={steps[activeStep].command} />
-        </div>
-        <div className="p-4 font-mono text-sm">
-          <span className="text-primary">$</span> <span className="text-foreground">{steps[activeStep].command}</span>
-        </div>
-        <div className="px-4 pb-4 text-xs text-muted-foreground">{steps[activeStep].description}</div>
-      </div>
-    </div>
-  )
-}
-
 export default function Home() {
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -756,6 +703,8 @@ export default function Home() {
             </div>
             <div className="mt-8 flex flex-col gap-3 border-t border-primary/10 pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
+                {/* A small external SVG; images are unoptimized (next.config.mjs), so next/image adds nothing. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="https://sequence-flow.canadian-ai.app/icon-black.svg" alt="Canadian AI" width={22} height={22} className="size-5 dark:invert" />
                 <div className="flex flex-col">
                   <span>Open source from Canadian AI.</span>

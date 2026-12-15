@@ -33,9 +33,12 @@ jobs:
       - name: Generate ANTLR parser
         run: bun run grammar:generate
 
-      # Vercel builds skip type errors (next.config.mjs), so this is the gate.
+      # Vercel builds skip type errors and lint (next.config.mjs), so these are the gate.
       - name: Type-check
         run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
 
       - run: bun vitest run
 

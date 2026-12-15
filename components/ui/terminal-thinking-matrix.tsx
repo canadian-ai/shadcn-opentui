@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { TerminalThinkingIndicator, TerminalDotMatrix, TerminalAsciiSpinner } from "@/components/ui/terminal-thinking-indicator"
+import { TerminalThinkingIndicator } from "@/components/ui/terminal-thinking-indicator"
 import { cn } from "@/lib/utils"
 
 export function TerminalThinkingMatrix() {

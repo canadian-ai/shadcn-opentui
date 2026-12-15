@@ -203,7 +203,7 @@ export class PastelAdapter extends BaseCLIAdapter {
     return 0
   }
 
-  transformProps(props: Record<string, unknown>, targetVersion: string): Record<string, unknown> {
+  transformProps(props: Record<string, unknown>, _targetVersion: string): Record<string, unknown> {
     return { ...props }
   }
 }

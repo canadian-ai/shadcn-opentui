@@ -1,4 +1,4 @@
-import { Code2, ExternalLink, GitPullRequestArrow } from "lucide-react"
+import { ExternalLink, GitPullRequestArrow } from "lucide-react"
 import Link from "next/link"
 import { readFileSync } from "fs"
 import { join } from "path"

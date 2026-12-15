@@ -363,7 +363,7 @@ describe('Terminal', () => {
   it('renders terminal theme selector with containment classes', async () => {
     const user = userEvent.setup()
 
-    const { container } = render(
+    render(
       <TerminalThemeProvider defaultTheme="matrix">
         <Terminal />
       </TerminalThemeProvider>,

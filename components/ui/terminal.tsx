@@ -18,6 +18,7 @@ interface TerminalLine {
 interface TerminalCommand {
   name: string
   description: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type; narrowing it would break existing callers
   handler: (args: string[], context?: any) => Promise<void> | void
   category?: "system" | "ui" | "data" | "custom"
   requiresUI?: boolean
@@ -62,6 +63,7 @@ interface TerminalProps extends React.HTMLAttributes<HTMLDivElement> {
 interface TerminalUIComponent {
   id: string
   type: "form" | "menu" | "slider" | "progress" | "table" | "chart"
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type; narrowing it would break existing callers
   props: Record<string, any>
   active: boolean
 }
@@ -77,6 +79,7 @@ type TerminalThemeContextValue = {
 interface TerminalState {
   mode: "command" | "ui" | "form"
   activeComponent?: TerminalUIComponent
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type; narrowing it would break existing callers
   formData: Record<string, any>
   menuSelection: number
 }
@@ -92,6 +95,7 @@ interface CommandCompletion {
     setState: React.Dispatch<React.SetStateAction<TerminalState>>
     addUIComponent: (component: TerminalUIComponent) => void
     removeUIComponent: (id: string) => void
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type; narrowing it would break existing callers
     updateFormData: (key: string, value: any) => void
     addLine: (content: string, type?: TerminalLine["type"]) => void
     addLines: (lines: TerminalLineInput[]) => void
@@ -138,7 +142,6 @@ const createBuiltInCommands = (
   themeCtx?: TerminalThemeContextValue | null,
   openThemeSelector?: () => void,
   storeOriginalTheme?: () => string | null,
-  restoreOriginalTheme?: () => void,
 ): TerminalCommand[] => [
   {
     name: "clear",
@@ -247,7 +250,7 @@ const createBuiltInCommands = (
         mode: "ui",
         activeComponent: {
           id: `ui-${Date.now()}`,
-          type: componentType as any,
+          type: componentType as TerminalUIComponent["type"],
           props: {},
           active: true,
         },
@@ -450,6 +453,8 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
         }))
         return [...nextWelcomeLines, ...nonWelcomeLines].slice(-maxLines)
       })
+      // welcomeMessageSignature stands in for welcomeMessage, so a new array with the same lines doesn't reset them.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [welcomeMessageSignature, maxLines, commitLines])
 
     const [currentInput, setCurrentInput] = useState("")
@@ -466,8 +471,6 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
     const terminalRef = useRef<HTMLDivElement>(null)
     const lineIdCounter = useRef(0)
     const scrollAnimationRef = useRef<number | null>(null)
-    const lastScrollTimeRef = useRef<number>(0)
-    const rapidUpdateCountRef = useRef<number>(0)
     const updateTimestampsRef = useRef<number[]>([])
     const pendingScrollRef = useRef<number | null>(null)
     const velocityRef = useRef<number>(0)
@@ -518,7 +521,7 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       menuSelection: 0,
     })
 
-    const [currentFormFieldIndex, setCurrentFormFieldIndex] = useState(0)
+    const [, setCurrentFormFieldIndex] = useState(0)
     const formInputRefs = useRef<(HTMLInputElement | null)[]>([])
 
     const addLine = useCallback(
@@ -560,6 +563,8 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       commitLines(() => [])
     }, [commitLines])
 
+    // A new object every render, like commandMap below; callbacks that use it are rebuilt with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const opentuiContext: OpenTUIContext = {
       state: opentuiState[0],
       setState: opentuiState[1],
@@ -609,14 +614,11 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
         originalThemeRef.current = name
         return name
       },
-      () => {
-        if (originalThemeRef.current) {
-          themeCtx?.setTheme(originalThemeRef.current)
-        }
-      },
     )
     const allCommands = [...builtInCommands, ...Object.values(commands)]
     const commandNames = allCommands.map((command) => command.name)
+    // Rebuilt every render on purpose: built-in commands close over opentuiContext, which is too.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     const commandMap = new Map(allCommands.map((command) => [command.name, command]))
 
     const { commandPart, argsPart, leadingWhitespaceLength } = getInputParts(currentInput)
@@ -801,7 +803,7 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
           addLine("Type 'help' for available commands")
         }
       },
-      [commandMap, onCommand, addLine],
+      [commandMap, onCommand, addLine, opentuiContext],
     )
 
     const handleCommand = async (command: string) => {
@@ -1143,6 +1145,8 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
         // For normal updates, animate immediately
         performSmoothScroll(element, targetScrollTop, dataRate)
       },
+      // performSmoothScroll has no dependencies (it never changes) and is declared below this hook.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       [autoScroll, userScrolledUp, smoothScroll],
     )
 
@@ -1270,14 +1274,6 @@ const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
       },
       [prompt, addLine, processCommand],
     )
-
-    const handleSubmit = useCallback(async () => {
-      if (!currentInput.trim() || isProcessing) return
-
-      const input = currentInput
-      setCurrentInput("")
-      await runCommand(input)
-    }, [currentInput, isProcessing, runCommand])
 
     const runCommandRef = useRef(runCommand)
     runCommandRef.current = runCommand

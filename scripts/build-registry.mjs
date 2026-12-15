@@ -1,7 +1,7 @@
 // Build script for OpenTUI shadcn registry
 // Generates registry JSON files for component distribution
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { REGISTRY_NAMESPACE, REGISTRY_URL } from './registry-config.mjs'

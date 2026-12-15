@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react"
+import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, it, expect, vi } from "vitest"
+import { it, expect } from "vitest"
 
 /**
  * P1: Missing optional props — verifies component doesn't crash

@@ -1,5 +1,5 @@
 import { readFileSync } from "fs"
-import { Project, SyntaxKind, type JsxAttribute, type JsxElement, type JsxSelfClosingElement } from "ts-morph"
+import { Project, SyntaxKind, type JsxAttribute, type Node, type ReturnStatement, type JsxElement, type JsxSelfClosingElement } from "ts-morph"
 import type { OpenTUIIrNode, OpenTUIIrProgram, OpenTUIIrValue } from "./ir"
 
 const OPEN_TUI_PRIMITIVES = new Set(["box", "text", "scrollbox"])
@@ -29,15 +29,15 @@ function extractJsxAttributeValue(attr: JsxAttribute): OpenTUIIrValue {
   return `<${initializer.getKindName()}>`
 }
 
-function parseJsxExpressionChildren(expr: any): OpenTUIIrNode[] {
+function parseJsxExpressionChildren(expr: Node): OpenTUIIrNode[] {
   const results: OpenTUIIrNode[] = []
 
   const jsxElements = expr.getDescendantsOfKind(SyntaxKind.JsxElement) as JsxElement[]
   const selfClosing = expr.getDescendantsOfKind(SyntaxKind.JsxSelfClosingElement) as JsxSelfClosingElement[]
   const allElements = [...jsxElements, ...selfClosing]
 
-  const topLevel = allElements.filter((el: any) => {
-    let parent = el.getParent()
+  const topLevel = allElements.filter((el) => {
+    let parent: Node | undefined = el.getParent()
     while (parent && !parent.isKind(SyntaxKind.JsxExpression)) {
       if (parent.isKind(SyntaxKind.JsxElement) || parent.isKind(SyntaxKind.JsxSelfClosingElement)) {
         return false
@@ -129,7 +129,7 @@ function parseJsxSelfClosing(element: JsxSelfClosingElement): OpenTUIIrNode {
   return { kind: "unknown", name: tagText, props: Object.keys(props).length > 0 ? props : undefined }
 }
 
-function extractJsxFromReturn(returnStmt: any): OpenTUIIrNode | null {
+function extractJsxFromReturn(returnStmt: ReturnStatement): OpenTUIIrNode | null {
   const expr = returnStmt.getExpression()
 
   if (expr?.isKind(SyntaxKind.JsxElement)) return parseJsxNode(expr as JsxElement)
@@ -155,12 +155,12 @@ function extractJsxFromReturn(returnStmt: any): OpenTUIIrNode | null {
   return null
 }
 
-function findReturnJsxInNode(node: any): OpenTUIIrNode | null {
+function findReturnJsxInNode(node: Node): OpenTUIIrNode | null {
   const returnStmts = node.getDescendantsOfKind(SyntaxKind.ReturnStatement)
   if (returnStmts.length === 0) return null
 
   const jsxReturns = returnStmts
-    .map((rs: any) => extractJsxFromReturn(rs))
+    .map((rs) => extractJsxFromReturn(rs))
     .filter(Boolean) as OpenTUIIrNode[]
 
   if (jsxReturns.length === 0) return null

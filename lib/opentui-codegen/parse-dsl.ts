@@ -12,8 +12,6 @@ import {
   type StringLiteralContext,
   type NumberLiteralContext,
   type BooleanLiteralContext,
-  type PropertyContext,
-  type ArgumentListContext,
 } from "./generated/OpenTUIProgramParser"
 import type { OpenTUIIrNode, OpenTUIIrProgram, OpenTUIIrNodeKind, OpenTUIIrValue } from "./ir"
 

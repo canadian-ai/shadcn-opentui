@@ -10,7 +10,7 @@
     "build:web-core": "bun run --cwd packages/web-core build",
     "build:web-runtime": "bun run --cwd packages/web-core build && bun run --cwd packages/web-renderer build && bun run --cwd packages/web-react build && mkdir -p public/opentui && cp packages/web-core/dist/main.wasm public/opentui/main.wasm",
     "dev:web-runtime": "bun run build:web-runtime && bunx --bun http-server . -p 8090 -c-1",
-    "lint": "bun --bun  next lint",
+    "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "registry:build": "bun scripts/build-registry.mjs",
     "openapi:build": "bun scripts/build-generative-ui-openapi.ts",
@@ -32,7 +32,7 @@
     "test:integration": "bun vitest run --config vitest.integration.config.ts",
     "test:integration:update": "UPDATE_SNAPSHOTS=1 bun vitest run --config vitest.integration.config.ts",
     "test:perf": "bun vitest bench test/perf/*.bench.ts",
-    "test:ci": "bun run typecheck && bun vitest run --reporter=dot && bun run test:opentui && bun vitest run --config vitest.integration.config.ts --reporter=dot"
+    "test:ci": "bun run typecheck && bun run lint && bun vitest run --reporter=dot && bun run test:opentui && bun vitest run --config vitest.integration.config.ts --reporter=dot"
   },
   "dependencies": {
     "@opentui/core": "^0.9.17",
@@ -66,6 +66,7 @@
     "turbo": "^2.8.20"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.1.9",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
@@ -77,6 +78,8 @@
     "@types/wait-on": "^5.3.4",
     "@vitejs/plugin-react": "^6.0.1",
     "@vitest/ui": "^4.1.0",
+    "eslint": "^9",
+    "eslint-config-next": "15.2.8",
     "jsdom": "^29.0.1",
     "pixelmatch": "^7.1.0",
     "pngjs": "^7.0.0",

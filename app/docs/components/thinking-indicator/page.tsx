@@ -2,7 +2,6 @@
 
 import { Brain, Sparkles, Code2, Settings, Eye, Zap, Layers, Play } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TerminalThinkingIndicator, TerminalDotMatrix, TerminalAsciiSpinner } from "@/components/ui/terminal-thinking-indicator"
 import { TerminalThinkingMatrix } from "@/components/ui/terminal-thinking-matrix"
@@ -82,7 +81,7 @@ function DotMatrixConfigPreview() {
   )
 }
 
-function TerminalIndicator({ label, variant, dotProps }: { label: string; variant: "dots" | "ascii" | "cursor" | "blob"; dotProps?: any }) {
+function TerminalIndicator({ label, variant, dotProps }: { label: string; variant: "dots" | "ascii" | "cursor" | "blob"; dotProps?: React.ComponentProps<typeof TerminalThinkingIndicator>["dotProps"] }) {
   return <TerminalThinkingIndicator label={label} variant={variant} dotProps={dotProps} />
 }
 

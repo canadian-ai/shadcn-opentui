@@ -76,7 +76,6 @@ export const fileBrowserApp = createCLIApp()
  */
 const SystemMonitorComponent = ({ terminal, exit }: CLIAppContext) => {
   let running = true
-  let updateInterval: ReturnType<typeof setInterval>
   
   const render = () => {
     if (!running) return
@@ -97,7 +96,7 @@ const SystemMonitorComponent = ({ terminal, exit }: CLIAppContext) => {
   terminal.write("Loading...")
   
   // Update every second
-  updateInterval = setInterval(render, 1000)
+  const updateInterval = setInterval(render, 1000)
   render()
   
   // Keyboard handler
@@ -125,7 +124,7 @@ export const systemMonitorApp = createCLIApp()
 /**
  * Example: Todo List App
  */
-const TodoListComponent = ({ terminal, flags, exit }: CLIAppContext) => {
+const TodoListComponent = ({ terminal, exit }: CLIAppContext) => {
   const todos = [
     { id: 1, text: "Learn OpenTUI", done: true },
     { id: 2, text: "Build CLI apps", done: false },
@@ -152,7 +151,7 @@ const TodoListComponent = ({ terminal, flags, exit }: CLIAppContext) => {
   
   render()
   
-  const unsubscribe = terminal.onKeyPress((key, modifiers) => {
+  const unsubscribe = terminal.onKeyPress((key) => {
     switch (key) {
       case "ArrowUp":
         selectedIndex = Math.max(0, selectedIndex - 1)

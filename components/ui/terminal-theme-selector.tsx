@@ -72,6 +72,8 @@ export function TerminalThemeSelector({
     const idx = themes.findIndex((theme) => theme.name === currentThemeName)
     const nextIndex = idx >= 0 ? idx : 0
     setSelectedIndex((previousIndex) => (previousIndex === nextIndex ? previousIndex : nextIndex))
+    // Resets only when the selector opens, using the theme current at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   useEffect(() => {

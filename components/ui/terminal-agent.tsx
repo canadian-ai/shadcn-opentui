@@ -114,7 +114,7 @@ const terminalAgent = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<{}, TerminalAgentState>({
+    root: slot<object, TerminalAgentState>({
       role: "group",
       state: (state) => state,
       attrs: (state) => ({ "aria-busy": state.busy ? "true" : undefined }),

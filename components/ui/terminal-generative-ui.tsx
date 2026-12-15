@@ -32,6 +32,8 @@ interface GenerativeUIComponentProps<Props = Record<string, unknown>> {
   emit: (action: string, value?: string) => void
 }
 
+// Each component takes its own props type, so the shared map can only say "some props".
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type GenerativeUIComponent = React.ComponentType<GenerativeUIComponentProps<any>>
 type GenerativeUIComponents = Record<string, GenerativeUIComponent>
 

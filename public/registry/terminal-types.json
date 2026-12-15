@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "lib/types.ts",
-      "content": "export type CommandHandler = {\n  name: string\n  description: string\n  handler: (args: string[], context?: any) => Promise<void> | void\n  category?: \"system\" | \"ui\" | \"data\" | \"custom\"\n  requiresUI?: boolean\n}\n",
+      "content": "export type CommandHandler = {\n  name: string\n  description: string\n  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- public type; narrowing it would break existing callers\n  handler: (args: string[], context?: any) => Promise<void> | void\n  category?: \"system\" | \"ui\" | \"data\" | \"custom\"\n  requiresUI?: boolean\n}\n",
       "type": "registry:lib",
       "target": "lib/types.ts"
     }

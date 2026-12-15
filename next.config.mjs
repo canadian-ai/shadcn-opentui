@@ -15,6 +15,7 @@ function registryCdnBase() {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lint fails the required "test" check instead (bun run lint).
   eslint: {
     ignoreDuringBuilds: true,
   },
