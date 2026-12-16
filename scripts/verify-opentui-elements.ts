@@ -88,7 +88,7 @@ async function main() {
     "tab-select": [h("tab-select", { options, focused: true }), "Second"],
     scrollbox: [h("scrollbox", { style: { height: 3 } }, h("text", null, "row 1"), h("text", null, "row 2")), "row 2"],
     "ascii-font": [h("ascii-font", { text: "HI", font: "tiny" }), "█"],
-    image: [h("image", { source: join(ROOT, "public", "apple-icon.png"), style: { width: 10, height: 5 } }), "█"],
+    image: [h("image", { source: join(ROOT, "test", "fixtures", "opentui-image-sample.png"), style: { width: 10, height: 5 } }), "█"],
   }
 
   const results: string[] = []
